@@ -128,6 +128,15 @@ header {
     border-bottom: 1px solid var(--rose-clair);
     box-shadow: 0 4px 24px rgba(242, 119, 164, 0.14);
 }
+/* La première icône (celle qui contient .avatar) se colle à droite */
+header > a:has(> .avatar) {
+    margin-left: auto;
+}
+
+/* La suivante reste juste à côté */
+header > a:has(> .avatar) + a:has(> .avatar) {
+    margin-left: 10px;
+}
 
 /* Le header aligne le logo, la recherche et les icônes dans cet ordre. */
 .enteteAccueil {
@@ -906,7 +915,7 @@ section p:has(#prixProduit) {
 }
 
 #panierVide #imageProduit {
-    max-width: 240px;
+    width: 95px;
     margin-bottom: 20px;
 }
 

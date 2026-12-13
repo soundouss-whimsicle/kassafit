@@ -66,7 +66,7 @@ body::before {
     width: 58vw;
     background:
         linear-gradient(135deg, rgba(242, 119, 164, 0.35), rgba(154, 95, 224, 0.3)),
-        url("fond.jpg") center 8% / cover no-repeat;
+        url("images/fond.jpg") center 8% / cover no-repeat;
     -webkit-mask-image: linear-gradient(to right, #000 50%, transparent 100%);
     mask-image: linear-gradient(to right, #000 50%, transparent 100%);
 }
