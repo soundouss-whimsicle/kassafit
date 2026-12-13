@@ -317,7 +317,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const etiquette = document.createElement("label");
         const choix = document.createElement("input");
         choix.type = "checkbox";
-        choix.name = "tailleFiltre";
+        choix.name = "tailleFiltre";   
         choix.value = taille;
         etiquette.append(choix, ` ${taille}`);
         optionsTailles.appendChild(etiquette);

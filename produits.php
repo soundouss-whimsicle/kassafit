@@ -80,23 +80,31 @@ try {
     // --- Stocks par couleur et par taille -------------------
     // Requête sans variable (cours) : récupère le stock de chaque combinaison couleur/taille.
     $reqStocksParCouleur = $bdd->query(
-        'SELECT cp.id_produit, co.nom_couleur, tp.taille, SUM(tp.quantite_stock) AS stock
-         FROM taille_produit AS tp
-         INNER JOIN couleur_produit AS cp ON tp.id_couleur_produit = cp.id
+        'SELECT cp.id_produit, co.nom_couleur, cp.image, tp.taille,
+                SUM(tp.quantite_stock) AS stock
+         FROM couleur_produit AS cp
          INNER JOIN couleur AS co ON cp.id_couleur = co.id_couleur
-         GROUP BY cp.id_produit, co.id_couleur, co.nom_couleur, tp.taille
+         LEFT JOIN taille_produit AS tp ON tp.id_couleur_produit = cp.id
+         GROUP BY cp.id_produit, co.id_couleur, co.nom_couleur, cp.image, tp.taille
          ORDER BY cp.id_produit, co.nom_couleur, tp.taille'
     );
     $stocksParProduit = [];
+    $imagesParProduit = [];
     while ($stockLigne = $reqStocksParCouleur->fetch(PDO::FETCH_ASSOC)) {
-        $stocksParProduit[$stockLigne['id_produit']][$stockLigne['nom_couleur']][$stockLigne['taille']]
-            = (int) $stockLigne['stock'];
+        $idProduitLigne = $stockLigne['id_produit'];
+        $nomCouleur = $stockLigne['nom_couleur'];
+        $imagesParProduit[$idProduitLigne][$nomCouleur] = $stockLigne['image'] ?? '';
+
+        if ($stockLigne['taille'] !== null) {
+            $stocksParProduit[$idProduitLigne][$nomCouleur][$stockLigne['taille']]
+                = (int) $stockLigne['stock'];
+        }
     }
     $reqStocksParCouleur->closeCursor();
 
     // --- Mise en forme du JSON ------------------------------
     // Garde tailles comme une liste de noms pour rester compatible avec catalogue.js.
-    $produits = array_map(function (array $ligne) use ($stocksParProduit): array {
+    $produits = array_map(function (array $ligne) use ($stocksParProduit, $imagesParProduit): array {
         $taillesAvecStock = [];
         foreach (array_filter(explode('||', $ligne['stocks_tailles'])) as $stockTaille) {
             [$taille, $quantite] = explode(':', $stockTaille, 2);
@@ -115,6 +123,7 @@ try {
             'tailles'          => array_values(array_filter(explode('||', $ligne['tailles']))),
             'taillesAvecStock' => $taillesAvecStock,
             'stocksParCouleur' => $stocksParProduit[$ligne['id']] ?? [],
+            'imagesParCouleur' => $imagesParProduit[$ligne['id']] ?? [],
             'stock'            => (int) $ligne['stock'],
         ];
     }, $lignes);

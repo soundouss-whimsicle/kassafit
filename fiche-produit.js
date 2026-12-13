@@ -13,6 +13,7 @@
  * ============================================================ */
 
 const image = document.querySelector("#imageProduit");
+const imageSecours = image.getAttribute("src");
 const erreurCouleur = document.querySelector("#erreurCouleur");
 const erreurTaille = document.querySelector("#erreurTaille");
 
@@ -93,6 +94,7 @@ chargerProduits().then((produits) => {
 
     const boutonAjouter = form.querySelector('button[type="submit"]');
     const stocksParCouleur = produitSelectionne.stocksParCouleur || {};
+    const imagesParCouleur = produitSelectionne.imagesParCouleur || {};
     const premiereCouleurDisponible = produitSelectionne.couleurs.find((couleur) => {
         const stocks = stocksParCouleur[couleur] || {};
         return produitSelectionne.tailles.some((taille) => Number(stocks[taille] || 0) > 0);
@@ -108,6 +110,23 @@ chargerProduits().then((produits) => {
     // --- Mise à jour du stock selon la couleur et la taille choisies ---
     const mettreAJourStockTaille = () => {
         const couleurChoisie = document.querySelector('input[name="couleur"]:checked');
+        if (couleurChoisie) {
+            const imagesSecours = [produitSelectionne.image, imageSecours]
+                .filter((chemin, index, chemins) => chemin && chemins.indexOf(chemin) === index);
+            const sourcesImage = [imagesParCouleur[couleurChoisie.value], ...imagesSecours]
+                .filter((chemin, index, chemins) => chemin && chemins.indexOf(chemin) === index);
+            let indexImage = 0;
+
+            const essayerImageSuivante = () => {
+                if (indexImage < sourcesImage.length) {
+                    image.src = sourcesImage[indexImage++];
+                }
+            };
+
+            image.onerror = essayerImageSuivante;
+            essayerImageSuivante();
+        }
+
         const stocksCouleur = couleurChoisie
             ? stocksParCouleur[couleurChoisie.value] || {}
             : {};
@@ -209,6 +228,7 @@ form.addEventListener("submit", (event) => {
     const produit = {
         id: produitSelectionne.id,
         nom: nomProduit.textContent,
+        image: produitSelectionne.image,
         prix: Number(prixProduit.textContent),
         couleur: couleur.value,
         taille: taille.value,

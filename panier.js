@@ -88,8 +88,28 @@ for (let i = 0; i < panier.length; i++) {
     }
     celluleQuantite.appendChild(selectQuantite);
 
+    // --- Image et nom du produit ---
+    const imageProduit = document.createElement("img");
+    imageProduit.src = panier[i].image || "images/image-presentation.png";
+    imageProduit.alt = panier[i].nom;
+    imageProduit.width = 70;
+    celluleNom.appendChild(imageProduit);
+
+    const nomEtVariantes = document.createElement("div");
+    const nom = document.createElement("strong");
+    nom.textContent = panier[i].nom;
+    nomEtVariantes.appendChild(nom);
+
+    const couleur = document.createElement("p");
+    couleur.textContent = `Couleur : ${panier[i].couleur || "Non précisée"}`;
+    nomEtVariantes.appendChild(couleur);
+
+    const taille = document.createElement("p");
+    taille.textContent = `Taille : ${panier[i].taille || "Non précisée"}`;
+    nomEtVariantes.appendChild(taille);
+    celluleNom.appendChild(nomEtVariantes);
+
     // --- Remplissage des autres cellules ---
-    celluleNom.textContent = panier[i].nom;
     cellulePrix.textContent = panier[i].prix + " DH";
 
     // --- Sous-total de la ligne ---
