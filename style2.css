@@ -392,8 +392,8 @@ section p {
 
 /* Image de présentation de l'accueil */
 section:first-of-type > img {
-    width: 100%;
-    max-height: 420px;
+    width: 500px;
+    height: 420px;
     object-fit: cover;
     border-radius: 32px;
     box-shadow: var(--ombre-forte);
@@ -442,17 +442,19 @@ section article {
     transition: transform 0.3s, box-shadow 0.3s;
 }
 
+
 section article:hover {
     transform: translateY(-6px);
     box-shadow: var(--ombre-forte);
 }
 
+
 section article img {
     width: 100%;
-    height: 280px;
-    padding: 8px;
-    object-fit: contain;
-    object-position: center;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    padding: 0;
     background: var(--blush);
     border-radius: 18px;
     transition: transform 0.4s;
