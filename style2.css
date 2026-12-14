@@ -194,8 +194,11 @@ body > form:focus-within {
 
 /* La marge place la recherche après le logo et garde les icônes à droite. */
 header #formRecherche {
-    flex: 1 1 280px;
-    margin: 0 auto 0 32px;
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    margin: 0 32px;
 }
 
 /* Recherche de la fiche produit (hors header) */
@@ -440,9 +443,13 @@ button a {
 #nouveauxHauts,
 #nouveauxBas {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
     align-content: start;
+}
+
+.catalogue-layout section {
+    min-width: 0;
 }
 
 .catalogue-layout section > h2,
@@ -1312,6 +1319,25 @@ header h1 {
     .tableAdmin {
         display: block;
         overflow-x: auto;
+    }
+}
+
+/* Responsive product grid: three columns, then two and one. */
+@media screen and (max-width: 1024px) {
+    .catalogue-layout section,
+    #nouveauxEnsembles,
+    #nouveauxHauts,
+    #nouveauxBas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .catalogue-layout section,
+    #nouveauxEnsembles,
+    #nouveauxHauts,
+    #nouveauxBas {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
