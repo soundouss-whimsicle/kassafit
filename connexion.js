@@ -1,8 +1,9 @@
+/**
+ * Valide le formulaire de connexion avant son envoi à connexion.php.
+ */
 
-/* ===== Éléments de la page ===== */
-
-const formulaire = document.getElementById("connexion");
-const message = document.getElementById("erreur");
+const formulaireConnexion = document.getElementById("connexion");
+const messageErreur = document.getElementById("erreur");
 
 /* ===== Validation de l'email ===== */
 
@@ -29,13 +30,13 @@ function verifierFormulaire() {
 
 /* ===== Envoi du formulaire ===== */
 
-formulaire.addEventListener("submit", function(e) {
+formulaireConnexion.addEventListener("submit", (event) => {
     const erreur = verifierFormulaire();
 
     if (erreur !== "") {
-        e.preventDefault();
-        message.textContent = erreur;
+        event.preventDefault();
+        messageErreur.textContent = erreur;
     } else {
-        message.textContent = "";
+        messageErreur.textContent = "";
     }
 });

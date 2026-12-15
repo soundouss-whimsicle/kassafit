@@ -64,6 +64,42 @@
                     </tr>
                 </tfoot>
             </table>
+            <button type="button" id="ouvrirCheckout">Passer la commande</button>
+        </section>
+
+        <!-- ===== Paiement démo ===== -->
+        <section id="checkoutPanel" hidden>
+            <h2>Finaliser la commande</h2>
+            <form id="checkoutForm" class="formAdmin">
+                <label for="nomClient">Nom et prénom</label>
+                <input type="text" id="nomClient" name="nom" autocomplete="name" required>
+
+                <label for="emailClient">Adresse e-mail</label>
+                <input type="email" id="emailClient" name="email" autocomplete="email" readonly>
+
+                <label for="adresseLivraison">Adresse de livraison</label>
+                <textarea id="adresseLivraison" name="adresse" autocomplete="street-address" required></textarea>
+
+                <label for="telephoneClient">Numéro de téléphone</label>
+                <input type="tel" id="telephoneClient" name="telephone" autocomplete="tel" required>
+
+                <fieldset>
+                    <legend>Mode de paiement : Paiement démo</legend>
+                    <label><input type="radio" name="paiement" value="demo" checked> Paiement démo</label>
+                </fieldset>
+                <p>Paiement fictif destiné à la démonstration du site. Aucune transaction bancaire réelle ne sera effectuée.</p>
+
+                <p id="checkoutMessage" role="alert" aria-live="polite"></p>
+                <p id="checkoutLogin" hidden>Vous devez vous connecter avant de commander. <a href="Authentification.html">Se connecter</a></p>
+                <button type="submit" id="confirmerPaiement">Confirmer le paiement</button>
+            </form>
+        </section>
+
+        <section id="confirmationCommande" aria-live="polite" hidden>
+            <h2 id="messageConfirmation">Paiement démo réussi !</h2>
+            <p>Votre commande a été confirmée avec succès. Merci d'avoir choisi KASSAH.</p>
+            <p>Ce paiement était une simulation ; aucune transaction bancaire réelle n'a été effectuée.</p>
+            <p>Référence de commande : <strong id="referenceCommande"></strong></p>
         </section>
 
         <!-- ===== Pied de page ===== -->
@@ -77,6 +113,6 @@
         </footer>
 
         <!-- ===== Scripts ===== -->
-        <script src="panier.js" defer></script>
+        <script src="panier.js?v=checkout-20261214-2" defer></script>
     </body>
 </html>

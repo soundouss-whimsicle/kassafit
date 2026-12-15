@@ -19,6 +19,7 @@ const prixTotal = document.querySelector("#prixTotal");
 const totalProduits = document.querySelector("#totalProduits");
 const fraisLivraison = document.querySelector("#fraisLivraison");
 const compteurPanier = document.querySelector("#badgePanier");
+const panier = JSON.parse(localStorage.getItem("panier")) || [];
 
 /* ============================================================
  * 2. COMPTEUR DU PANIER
@@ -26,13 +27,10 @@ const compteurPanier = document.querySelector("#badgePanier");
 
 // Affiche le nombre total d'articles dans le badge du panier.
 function afficherCompteur() {
-    let panier = JSON.parse(localStorage.getItem("panier")) || [];
-    let nombreArticles = 0;
-
-    for (let i = 0; i < panier.length; i++) {
-        nombreArticles += Number(panier[i].quantite) || 0;
-    }
-
+    const nombreArticles = panier.reduce(
+        (total, article) => total + (Number(article.quantite) || 0),
+        0
+    );
     if (compteurPanier) compteurPanier.textContent = nombreArticles;
 }
 
@@ -42,13 +40,15 @@ afficherCompteur();
  * 3. DONNÉES DU PANIER
  * ============================================================ */
 
-// Récupère le panier enregistré.
-let panier = JSON.parse(localStorage.getItem("panier")) || [];
-
 // Initialise les totaux.
 let total = 0;
-let totalFinal = 0;
-let livraison = 0;
+
+function afficherTotaux() {
+    const livraison = total >= 500 ? 0 : 35;
+    totalProduits.textContent = total + " DH";
+    fraisLivraison.textContent = livraison + " DH";
+    prixTotal.textContent = (total + livraison) + " DH";
+}
 
 // Affiche le tableau ou le message « panier vide ».
 if (panier.length === 0) {
@@ -63,7 +63,7 @@ if (panier.length === 0) {
  * 4. LIGNES DU PANIER
  * ============================================================ */
 
-for (let i = 0; i < panier.length; i++) {
+panier.forEach((article, index) => {
 
     // --- Création de la ligne et de ses cellules ---
     const ligne = document.createElement("tr");
@@ -78,63 +78,58 @@ for (let i = 0; i < panier.length; i++) {
 
     // --- Sélecteur de quantité (1 à 10) ---
     const selectQuantite = document.createElement("select");
-    selectQuantite.setAttribute("aria-label", `Quantité de ${panier[i].nom}`);
+    selectQuantite.setAttribute("aria-label", `Quantité de ${article.nom}`);
     for (let quantite = 1; quantite <= 10; quantite++) {
         const option = document.createElement("option");
         option.value = quantite;
         option.textContent = quantite;
-        option.selected = quantite === Number(panier[i].quantite);
+        option.selected = quantite === Number(article.quantite);
         selectQuantite.appendChild(option);
     }
     celluleQuantite.appendChild(selectQuantite);
 
     // --- Image et nom du produit ---
     const imageProduit = document.createElement("img");
-    imageProduit.src = panier[i].image || "images/image-presentation.png";
-    imageProduit.alt = panier[i].nom;
+    imageProduit.src = article.image || "images/image-presentation.png";
+    imageProduit.alt = article.nom;
     imageProduit.width = 70;
     celluleNom.appendChild(imageProduit);
 
     const nomEtVariantes = document.createElement("div");
     const nom = document.createElement("strong");
-    nom.textContent = panier[i].nom;
+    nom.textContent = article.nom;
     nomEtVariantes.appendChild(nom);
 
     const couleur = document.createElement("p");
-    couleur.textContent = `Couleur : ${panier[i].couleur || "Non précisée"}`;
+    couleur.textContent = `Couleur : ${article.couleur || "Non précisée"}`;
     nomEtVariantes.appendChild(couleur);
 
     const taille = document.createElement("p");
-    taille.textContent = `Taille : ${panier[i].taille || "Non précisée"}`;
+    taille.textContent = `Taille : ${article.taille || "Non précisée"}`;
     nomEtVariantes.appendChild(taille);
     celluleNom.appendChild(nomEtVariantes);
 
     // --- Remplissage des autres cellules ---
-    cellulePrix.textContent = panier[i].prix + " DH";
+    cellulePrix.textContent = article.prix + " DH";
 
     // --- Sous-total de la ligne ---
-    let sousTotalCourant = Number(panier[i].prix) * Number(panier[i].quantite);
-    const sousTotal = sousTotalCourant;
-    celluleSousTotal.textContent = sousTotal + " DH";
+    let sousTotalCourant = Number(article.prix) * Number(article.quantite);
+    celluleSousTotal.textContent = sousTotalCourant + " DH";
 
     // Additionne les sous-totaux.
-    total += sousTotal;
+    total += sousTotalCourant;
 
     // --- Changement de quantité : recalcule la ligne et les totaux ---
     selectQuantite.addEventListener("change", () => {
-        panier[i].quantite = Number(selectQuantite.value);
+        article.quantite = Number(selectQuantite.value);
         localStorage.setItem("panier", JSON.stringify(panier));
         afficherCompteur();
 
-        const nouveauSousTotal = Number(panier[i].prix) * panier[i].quantite;
+        const nouveauSousTotal = Number(article.prix) * article.quantite;
         celluleSousTotal.textContent = nouveauSousTotal + " DH";
         total += nouveauSousTotal - sousTotalCourant;
         sousTotalCourant = nouveauSousTotal;
-
-        livraison = total >= 500 ? 0 : 35;
-        totalProduits.textContent = total + " DH";
-        fraisLivraison.textContent = livraison + " DH";
-        prixTotal.textContent = (total + livraison) + " DH";
+        afficherTotaux();
     });
 
     // --- Icône et gestion de la suppression ---
@@ -142,7 +137,7 @@ for (let i = 0; i < panier.length; i++) {
     celluleAction.appendChild(boutonSupprimer);
 
     boutonSupprimer.addEventListener("click", () => {
-        panier.splice(i, 1);
+        panier.splice(index, 1);
         localStorage.setItem("panier", JSON.stringify(panier));
         location.reload();
     });
@@ -155,23 +150,99 @@ for (let i = 0; i < panier.length; i++) {
     ligne.appendChild(celluleAction);
 
     listeProduits.appendChild(ligne);
-}
+});
 
 /* ============================================================
  * 5. TOTAUX
  * ============================================================ */
 
-// Frais de livraison : gratuits dès 500 DH.
-if (total >= 500) {
-    livraison = 0;
-} else {
-    livraison = 35;
-}
+// Affiche le total initial et les frais de livraison.
+afficherTotaux();
 
-// Total final.
-totalFinal = total + livraison;
+/* ============================================================
+ * 6. PAIEMENT DÉMO ET CONFIRMATION DE COMMANDE
+ * ============================================================ */
 
-// Affichage des montants.
-totalProduits.textContent = total + " DH";
-fraisLivraison.textContent = livraison + " DH";
-prixTotal.textContent = totalFinal + " DH";
+const boutonCheckout = document.querySelector("#ouvrirCheckout");
+const panneauCheckout = document.querySelector("#checkoutPanel");
+const formulaireCheckout = document.querySelector("#checkoutForm");
+const messageCheckout = document.querySelector("#checkoutMessage");
+const lienConnexionCheckout = document.querySelector("#checkoutLogin");
+const confirmationCommande = document.querySelector("#confirmationCommande");
+const referenceCommande = document.querySelector("#referenceCommande");
+const boutonConfirmerPaiement = document.querySelector("#confirmerPaiement");
+
+boutonCheckout.hidden = panier.length === 0;
+
+boutonCheckout.addEventListener("click", async () => {
+    panneauCheckout.hidden = false;
+    messageCheckout.textContent = "";
+    lienConnexionCheckout.hidden = true;
+
+    try {
+        const reponse = await fetch("panier_commande.php?action=profil");
+        const resultat = await reponse.json();
+        if (!reponse.ok) {
+            messageCheckout.textContent = resultat.message || "Impossible de vérifier votre compte.";
+            lienConnexionCheckout.hidden = reponse.status !== 401;
+            panneauCheckout.scrollIntoView({ behavior: "smooth", block: "start" });
+            return;
+        }
+        document.querySelector("#nomClient").value = resultat.nom;
+        document.querySelector("#emailClient").value = resultat.email || "";
+    } catch {
+        messageCheckout.textContent = "Le serveur est inaccessible. Réessayez plus tard.";
+    }
+
+    panneauCheckout.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+formulaireCheckout.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    messageCheckout.textContent = "";
+    lienConnexionCheckout.hidden = true;
+
+    const panierActuel = JSON.parse(localStorage.getItem("panier")) || [];
+    if (panierActuel.length === 0) {
+        messageCheckout.textContent = "Votre panier est vide.";
+        return;
+    }
+
+    boutonConfirmerPaiement.disabled = true;
+    try {
+        const reponse = await fetch("panier_commande.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                nom: document.querySelector("#nomClient").value,
+                adresse: document.querySelector("#adresseLivraison").value,
+                telephone: document.querySelector("#telephoneClient").value,
+                paiement: formulaireCheckout.querySelector('input[name="paiement"]:checked')?.value,
+                panier: panierActuel
+            })
+        });
+        const resultat = await reponse.json();
+
+        if (!reponse.ok || resultat.success !== true) {
+            messageCheckout.textContent = resultat.message || "La commande n'a pas pu être enregistrée.";
+            lienConnexionCheckout.hidden = reponse.status !== 401;
+            return;
+        }
+
+        // Le navigateur ne vide le panier qu'après la confirmation du serveur.
+        localStorage.removeItem("panier");
+        listeProduits.replaceChildren();
+        tablePanier.hidden = true;
+        panierVide.hidden = false;
+        boutonCheckout.hidden = true;
+        panneauCheckout.hidden = true;
+        compteurPanier.textContent = "0";
+        referenceCommande.textContent = resultat.reference;
+        confirmationCommande.hidden = false;
+        confirmationCommande.scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch {
+        messageCheckout.textContent = "Le serveur est inaccessible. Votre panier a été conservé ; réessayez.";
+    } finally {
+        boutonConfirmerPaiement.disabled = false;
+    }
+});

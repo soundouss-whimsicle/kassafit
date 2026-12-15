@@ -66,19 +66,19 @@ try {
     $sql .= ' ORDER BY p.id_produit';
 
     if (isset($idProduit)) {
-        // Requête préparée (cours) : l'identifiant vient de l'URL.
+        // Recherche un produit par son identifiant.
         $requete = $bdd->prepare($sql);
         $requete->execute(['id' => $idProduit]);
     } else {
-        // Requête sans variable (cours) : récupère tout le catalogue.
+        // Récupère tout le catalogue.
         $requete = $bdd->query($sql);
     }
     $lignes = $requete->fetchAll(PDO::FETCH_ASSOC);
-    // closeCursor() (cours) : libère le résultat principal avant la requête des stocks.
+    // Libère le résultat avant la requête des variantes.
     $requete->closeCursor();
 
     // --- Stocks par couleur et par taille -------------------
-    // Requête sans variable (cours) : récupère le stock de chaque combinaison couleur/taille.
+    // Récupère le stock de chaque combinaison couleur et taille.
     $reqStocksParCouleur = $bdd->query(
         'SELECT cp.id_produit, co.nom_couleur, cp.image, tp.taille,
                 SUM(tp.quantite_stock) AS stock
@@ -140,7 +140,7 @@ try {
         echo json_encode($produits, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 } catch (Throwable $e) {
-    // Erreur générique (cours) : le détail reste dans le journal PHP uniquement.
+    // Garde le détail de l'erreur dans le journal PHP.
     error_log('Erreur dans produits.php : ' . $e->getMessage());
     http_response_code(500);
     echo json_encode([

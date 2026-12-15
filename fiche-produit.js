@@ -27,7 +27,6 @@ const prixProduit = document.querySelector("#prixProduit");
 const compteurPanier = document.querySelector("#badgePanier");
 const descriptionProduit = document.querySelector("#descriptionProduit");
 const disponibiliteProduit = document.querySelector("#disponibiliteProduit");
-const idProduit = document.querySelector("#idProduit");
 
 /* ============================================================
  * 2. ÉTAT DE LA PAGE
@@ -60,7 +59,6 @@ chargerProduits().then((produits) => {
     descriptionProduit.textContent = produitSelectionne.description;
     image.src = produitSelectionne.image;
     image.alt = produitSelectionne.nom;
-    idProduit.value = produitSelectionne.id;
     quantite.max = Math.min(produitSelectionne.stock, 10);
 
     // --- Boutons radio des couleurs et des tailles ---
@@ -96,6 +94,10 @@ chargerProduits().then((produits) => {
     const stocksParCouleur = produitSelectionne.stocksParCouleur || {};
     const imagesParCouleur = produitSelectionne.imagesParCouleur || {};
     const premiereCouleurDisponible = produitSelectionne.couleurs.find((couleur) => {
+        const stocks = stocksParCouleur[couleur] || {};
+        return produitSelectionne.tailles.some((taille) => Number(stocks[taille] || 0) > 0);
+    });
+    const toutesLesVariantesSontIndisponibles = !produitSelectionne.couleurs.some((couleur) => {
         const stocks = stocksParCouleur[couleur] || {};
         return produitSelectionne.tailles.some((taille) => Number(stocks[taille] || 0) > 0);
     });
@@ -152,11 +154,6 @@ chargerProduits().then((produits) => {
         if (Number(quantite.value) > Number(quantite.max)) quantite.value = quantite.max;
 
         // Le stock absent dans le JSON est traité comme zéro.
-        const toutesLesVariantesSontIndisponibles = !produitSelectionne.couleurs.some((couleur) => {
-            const stocks = stocksParCouleur[couleur] || {};
-            return produitSelectionne.tailles.some((taille) => Number(stocks[taille] || 0) > 0);
-        });
-
         // Bouton « Ajouter au panier » et message de disponibilité.
         boutonAjouter.disabled = toutesLesVariantesSontIndisponibles || stockTailleSelectionnee <= 0;
         if (toutesLesVariantesSontIndisponibles) {
@@ -187,8 +184,11 @@ chargerProduits().then((produits) => {
  * ============================================================ */
 
 // Affiche le total d'articles déjà présent dans le panier.
-let panierInitial = JSON.parse(localStorage.getItem("panier")) || [];
-let totalArticles = panierInitial.reduce((total, produit) => total + (Number(produit.quantite) || 0), 0);
+const panierInitial = JSON.parse(localStorage.getItem("panier")) || [];
+const totalArticles = panierInitial.reduce(
+    (total, article) => total + (Number(article.quantite) || 0),
+    0
+);
 compteurPanier.textContent = totalArticles;
 
 /* ============================================================
@@ -204,24 +204,20 @@ form.addEventListener("submit", (event) => {
     const taille = document.querySelector('input[name="taille"]:checked');
 
     // --- Validation : couleur et taille obligatoires ---
-    let valide = true;
-
     if (couleur === null) {
-        valide = false;
         erreurCouleur.textContent = "Vous devez choisir une couleur";
     }
 
     if (taille === null) {
-        valide = false;
         erreurTaille.textContent = "Vous devez choisir une taille";
     }
 
-    if (valide === false) {
+    if (couleur === null || taille === null) {
         event.preventDefault();
         return;
     }
 
-    // Empêche temporairement l'envoi vers PHP.
+    // Enregistre le produit dans le panier du navigateur.
     event.preventDefault();
 
     // Construit l'objet produit.
@@ -236,15 +232,12 @@ form.addEventListener("submit", (event) => {
     };
 
     // Récupère le panier existant, ajoute le produit, puis l'enregistre.
-    let panier = JSON.parse(localStorage.getItem("panier")) || [];
+    const panier = JSON.parse(localStorage.getItem("panier")) || [];
     panier.push(produit);
     localStorage.setItem("panier", JSON.stringify(panier));
 
     // Calcule et affiche le nombre d'articles.
-    let nombreArticles = 0;
-    for (let i = 0; i < panier.length; i++) {
-        nombreArticles += panier[i].quantite;
-    }
+    const nombreArticles = panier.reduce((total, article) => total + article.quantite, 0);
     compteurPanier.textContent = nombreArticles;
 });
 

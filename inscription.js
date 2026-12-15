@@ -1,11 +1,9 @@
 /**
  * ============================================================
- * Fichier : connexion.js
+ * Fichier : inscription.js
  * Rôle    : validation JavaScript du formulaire d'INSCRIPTION
  *           (#inscription) avant l'envoi à inscription.php.
- * Page    : chargé actuellement par Authentification.html.
- * TODO (équipe) : ce script cible le formulaire d'inscription
- *           (Creation_de_compte.html), pas la page de connexion.
+ * Page    : Creation_de_compte.html
  * ============================================================
  */
 

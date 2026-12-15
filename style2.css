@@ -432,6 +432,13 @@ section > button:hover {
     box-shadow: 0 10px 22px rgba(214, 61, 127, 0.4);
     filter: brightness(1.06);
 }
+
+#ouvrirCheckout {
+    min-width: 240px;
+    margin-top: 24px;
+    padding: 14px 32px;
+    font-weight: 700;
+}
 button a {
     color: white;
     text-decoration: none;
@@ -1231,6 +1238,29 @@ header h1 {
 .formAdmin fieldset input[type="checkbox"] {
     width: auto;
     accent-color: var(--framboise);
+}
+
+/* Éléments du checkout démo, assortis aux formulaires existants. */
+#checkoutForm fieldset > label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#checkoutForm fieldset input[type="radio"] {
+    width: auto;
+    padding: 0;
+    accent-color: var(--framboise);
+}
+
+#confirmationCommande {
+    max-width: 720px;
+    margin: 24px auto 48px;
+    padding: 28px;
+    background: white;
+    border: 1px solid var(--rose-clair);
+    border-radius: var(--rayon);
+    box-shadow: var(--ombre);
 }
 
 .boutonAdmin,

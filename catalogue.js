@@ -138,7 +138,7 @@ function normaliserTexteRecherche(texte) {
 
 // Associe le nom de catégorie de la base à celui des sections (Ensembles / Hauts / Bas).
 function categoriePourSection(categorie) {
-    const categorieNormalisee = normaliserTexteRecherche(categorie || "").trim();
+    const categorieNormalisee = normaliserTexteRecherche(categorie || "");
     if (["ensembles", "ensemble", "sets", "set"].includes(categorieNormalisee)) return "Ensembles";
     if (["hauts", "haut", "tops", "top"].includes(categorieNormalisee)) return "Hauts";
     if (["bas", "bottoms", "bottom"].includes(categorieNormalisee)) return "Bas";
@@ -167,10 +167,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const badgePanier = document.querySelector("#badgePanier");
     if (badgePanier) {
         const panier = JSON.parse(localStorage.getItem("panier")) || [];
-        let nombreArticles = 0;
-        for (let i = 0; i < panier.length; i++) {
-            nombreArticles += Number(panier[i].quantite) || 0;
-        }
+        const nombreArticles = panier.reduce(
+            (total, article) => total + (Number(article.quantite) || 0),
+            0
+        );
         badgePanier.textContent = nombreArticles;
     }
 
@@ -199,7 +199,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             // Affiche les nouveautés, ou les résultats de la recherche.
             const afficherAccueil = () => {
-                const terme = normaliserTexteRecherche(champRecherche.value.trim());
+                const terme = normaliserTexteRecherche(champRecherche.value);
                 const resultats = terme
                     ? produits.filter((produit) => produitCorrespondAuTerme(produit, terme))
                     : null;
@@ -334,7 +334,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     let categorieModifiee = false;
 
     const appliquerFiltres = () => {
-        const terme = normaliserTexteRecherche(champRecherche.value.trim());
+        const terme = normaliserTexteRecherche(champRecherche.value);
         const categorieChoisie = filtreCategorie.value;
         const minimum = prixMinimum.value === "" ? null : Number(prixMinimum.value);
         const maximum = prixMaximum.value === "" ? null : Number(prixMaximum.value);
@@ -389,15 +389,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // --- Événements : filtres ---
-    [filtreCategorie, prixMinimum, prixMaximum, optionsTailles].forEach((element) => {
-        element.addEventListener("input", () => {
-            if (element === filtreCategorie) categorieModifiee = true;
-            appliquerFiltres();
-        });
-        element.addEventListener("change", () => {
-            if (element === filtreCategorie) categorieModifiee = true;
-            appliquerFiltres();
-        });
+    filtreCategorie.addEventListener("change", () => {
+        categorieModifiee = true;
+        appliquerFiltres();
+    });
+    optionsTailles.addEventListener("change", appliquerFiltres);
+    [prixMinimum, prixMaximum].forEach((champPrix) => {
+        champPrix.addEventListener("input", appliquerFiltres);
     });
 
     // --- Événement : réinitialisation des filtres ---
@@ -408,6 +406,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         prixMinimum.value = "";
         prixMaximum.value = "";
         optionsTailles.querySelectorAll("input").forEach((choix) => { choix.checked = false; });
-        afficherProduits(produits.filter((produit) => categoriePourSection(produit.categorie) === categoriePage));
+        appliquerFiltres();
     });
 });
