@@ -184,6 +184,28 @@ function creerCommande(int $idUtilisateur, int $idPanier, string $adresse, strin
         // Le paiement est fictif : le statut indique clairement la simulation.
         changerStatutCommande($idCommande, 'payee_demo');
 
+        // Décrémente le stock de chaque variante après le paiement démo.
+        // La condition sur le stock rend le contrôle atomique en cas de commandes simultanées.
+        $miseAJourStock = $pdo->prepare(
+            'UPDATE taille_produit
+             SET quantite_stock = quantite_stock - ?
+             WHERE id_taille = ? AND id_produit = ? AND quantite_stock >= ?'
+        );
+        foreach ($lignes as $l) {
+            $quantite = (int) $l['quantite'];
+            $miseAJourStock->execute([
+                $quantite,
+                (int) $l['id_taille'],
+                (int) $l['id_produit'],
+                $quantite,
+            ]);
+
+            // Exige une seule variante correspondante et un stock encore suffisant.
+            if ($miseAJourStock->rowCount() !== 1) {
+                throw new DomainException('Le stock d’une variante vient de changer ou est insuffisant. Votre commande n’a pas été enregistrée.');
+            }
+        }
+
         // Le panier est vidé une fois la commande enregistrée.
         viderPanier($idPanier);
 
@@ -327,7 +349,9 @@ function traiterCheckout(): void
              FROM taille_produit tp
              INNER JOIN couleur c ON c.id_couleur = tp.id_couleur
              INNER JOIN couleur_produit cp
-                 ON cp.id_produit = tp.id_produit AND cp.id_couleur = tp.id_couleur
+                 ON cp.id = tp.id_couleur_produit
+                AND cp.id_produit = tp.id_produit
+                AND cp.id_couleur = tp.id_couleur
              WHERE tp.id_produit = ? AND tp.taille = ? AND c.nom_couleur = ?'
         );
         $articlesValides = [];
@@ -355,6 +379,8 @@ function traiterCheckout(): void
 
         $idCommande = creerCommande((int) $idUtilisateur, $idPanier, $adresse, $telephone);
         repondreCheckout(200, ['success' => true, 'reference' => $idCommande]);
+    } catch (DomainException $e) {
+        repondreCheckout(409, ['success' => false, 'message' => $e->getMessage()]);
     } catch (Throwable $e) {
         error_log('Erreur checkout KASSAH : ' . $e->getMessage());
         repondreCheckout(500, ['success' => false, 'message' => 'La commande n’a pas pu être enregistrée. Votre panier a été conservé ; réessayez.']);
