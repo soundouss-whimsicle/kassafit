@@ -412,6 +412,31 @@ section > img {
     box-shadow: var(--ombre);
 }
 
+/* Bannière pleine largeur et lien aligné sur le bouton intégré à l'image. */
+.banniereAccueil {
+    position: relative;
+    width: 111.111%;
+    max-width: none;
+    margin-left: -5.5556%;
+}
+.banniereAccueil > img {
+    display: block;
+    width: 100%;
+    height: auto;
+    box-shadow: var(--ombre);
+}
+.lienBanniere {
+    position: absolute;
+    top: 63.5%;
+    left: 4.5%;
+    width: 25%;
+    height: 9%;
+}
+.lienBanniere:focus-visible {
+    outline: 3px solid var(--color-1);
+    outline-offset: 3px;
+}
+
 /* Le bouton de l'accueil */
 section > button {
     color: white;
