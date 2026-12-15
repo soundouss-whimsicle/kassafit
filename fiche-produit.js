@@ -42,8 +42,13 @@ let stockTailleSelectionnee = 0;
 // Charge le produit demandé dans l'URL, par exemple fiche-produit.html?id=1.
 const identifiantDemande = new URLSearchParams(window.location.search).get("id");
 
-chargerProduits().then((produits) => {
-    produitSelectionne = produits.find((produit) => String(produit.id) === identifiantDemande);
+chargerProduits().then(function (produits) {
+    for (let i = 0; i < produits.length; i++) {
+        if (String(produits[i].id) === identifiantDemande) {
+            produitSelectionne = produits[i];
+            break;
+        }
+    }
 
     // Produit absent : message et bouton désactivé.
     if (!produitSelectionne) {
@@ -62,9 +67,10 @@ chargerProduits().then((produits) => {
     quantite.max = Math.min(produitSelectionne.stock, 10);
 
     // --- Boutons radio des couleurs et des tailles ---
-    const ajouterOptions = (conteneur, nomChamp, options) => {
+    function ajouterOptions(conteneur, nomChamp, options) {
         conteneur.replaceChildren();
-        options.forEach((valeur, index) => {
+        for (let index = 0; index < options.length; index++) {
+            const valeur = options[index];
             const etiquette = document.createElement("label");
             const choix = document.createElement("input");
             choix.type = "radio";
@@ -79,13 +85,16 @@ chargerProduits().then((produits) => {
                 const stock = document.createElement("span");
                 stock.className = "stockTaille";
                 stock.textContent = "(choisissez une couleur)";
-                etiquette.append(choix, ` ${valeur} `, stock);
+                etiquette.appendChild(choix);
+                etiquette.appendChild(document.createTextNode(` ${valeur} `));
+                etiquette.appendChild(stock);
             } else {
-                etiquette.append(choix, ` ${valeur} `);
+                etiquette.appendChild(choix);
+                etiquette.appendChild(document.createTextNode(` ${valeur} `));
             }
             conteneur.appendChild(etiquette);
-        });
-    };
+        }
+    }
 
     ajouterOptions(document.querySelector("#optionsCouleur"), "couleur", produitSelectionne.couleurs);
     ajouterOptions(document.querySelector("#optionsTaille"), "taille", produitSelectionne.tailles);
@@ -93,62 +102,94 @@ chargerProduits().then((produits) => {
     const boutonAjouter = form.querySelector('button[type="submit"]');
     const stocksParCouleur = produitSelectionne.stocksParCouleur || {};
     const imagesParCouleur = produitSelectionne.imagesParCouleur || {};
-    const premiereCouleurDisponible = produitSelectionne.couleurs.find((couleur) => {
+    let premiereCouleurDisponible = '';
+    let toutesLesVariantesSontIndisponibles = true;
+    for (let i = 0; i < produitSelectionne.couleurs.length; i++) {
+        const couleur = produitSelectionne.couleurs[i];
         const stocks = stocksParCouleur[couleur] || {};
-        return produitSelectionne.tailles.some((taille) => Number(stocks[taille] || 0) > 0);
-    });
-    const toutesLesVariantesSontIndisponibles = !produitSelectionne.couleurs.some((couleur) => {
-        const stocks = stocksParCouleur[couleur] || {};
-        return produitSelectionne.tailles.some((taille) => Number(stocks[taille] || 0) > 0);
-    });
+
+        for (let j = 0; j < produitSelectionne.tailles.length; j++) {
+            const taille = produitSelectionne.tailles[j];
+            if (Number(stocks[taille] || 0) > 0) {
+                toutesLesVariantesSontIndisponibles = false;
+                if (premiereCouleurDisponible === '') {
+                    premiereCouleurDisponible = couleur;
+                }
+            }
+        }
+    }
 
     // Coche par défaut la première couleur qui possède au moins une taille en stock.
-    if (premiereCouleurDisponible) {
-        const choixCouleur = Array.from(document.querySelectorAll('input[name="couleur"]'))
-            .find((choix) => choix.value === premiereCouleurDisponible);
-        if (choixCouleur) choixCouleur.checked = true;
+    if (premiereCouleurDisponible !== '') {
+        const choixCouleurs = document.querySelectorAll('input[name="couleur"]');
+        for (let i = 0; i < choixCouleurs.length; i++) {
+            if (choixCouleurs[i].value === premiereCouleurDisponible) {
+                choixCouleurs[i].checked = true;
+                break;
+            }
+        }
     }
 
     // --- Mise à jour du stock selon la couleur et la taille choisies ---
-    const mettreAJourStockTaille = () => {
+    const choixTailles = document.querySelectorAll('input[name="taille"]');
+
+    function mettreAJourStockTaille() {
         const couleurChoisie = document.querySelector('input[name="couleur"]:checked');
         if (couleurChoisie) {
-            const imagesSecours = [produitSelectionne.image, imageSecours]
-                .filter((chemin, index, chemins) => chemin && chemins.indexOf(chemin) === index);
-            const sourcesImage = [imagesParCouleur[couleurChoisie.value], ...imagesSecours]
-                .filter((chemin, index, chemins) => chemin && chemins.indexOf(chemin) === index);
-            let indexImage = 0;
+            const sourcesPossibles = [
+                imagesParCouleur[couleurChoisie.value],
+                produitSelectionne.image,
+                imageSecours
+            ];
+            const sourcesImage = [];
 
-            const essayerImageSuivante = () => {
+            for (let i = 0; i < sourcesPossibles.length; i++) {
+                const source = sourcesPossibles[i];
+                if (source && !sourcesImage.includes(source)) {
+                    sourcesImage.push(source);
+                }
+            }
+
+            let indexImage = 1;
+            image.onerror = function () {
                 if (indexImage < sourcesImage.length) {
-                    image.src = sourcesImage[indexImage++];
+                    image.src = sourcesImage[indexImage];
+                    indexImage++;
                 }
             };
+            if (sourcesImage.length > 0) {
+                image.src = sourcesImage[0];
+            }
 
-            image.onerror = essayerImageSuivante;
-            essayerImageSuivante();
         }
 
-        const stocksCouleur = couleurChoisie
-            ? stocksParCouleur[couleurChoisie.value] || {}
-            : {};
+        let stocksCouleur = {};
+        if (couleurChoisie) {
+            stocksCouleur = stocksParCouleur[couleurChoisie.value] || {};
+        }
 
         // Active ou désactive chaque taille selon son stock.
-        document.querySelectorAll('input[name="taille"]').forEach((choix) => {
+        for (let i = 0; i < choixTailles.length; i++) {
+            const choix = choixTailles[i];
             const stock = Number(stocksCouleur[choix.value] || 0);
             choix.disabled = !couleurChoisie || stock <= 0;
             const etiquette = choix.closest("label");
-            etiquette.querySelector(".stockTaille").textContent = !couleurChoisie
-                ? "(choisissez une couleur)"
-                : stock > 0 ? `(stock : ${stock})` : "(indisponible)";
+            if (!couleurChoisie) {
+                etiquette.querySelector(".stockTaille").textContent = "(choisissez une couleur)";
+            } else if (stock > 0) {
+                etiquette.querySelector(".stockTaille").textContent = `(stock : ${stock})`;
+            } else {
+                etiquette.querySelector(".stockTaille").textContent = "(indisponible)";
+            }
             if (choix.disabled && choix.checked) choix.checked = false;
-        });
+        }
 
         // Quantité maximale selon le stock de la taille choisie.
         const tailleChoisie = document.querySelector('input[name="taille"]:checked');
-        stockTailleSelectionnee = tailleChoisie
-            ? Number(stocksCouleur[tailleChoisie.value] || 0)
-            : 0;
+        stockTailleSelectionnee = 0;
+        if (tailleChoisie) {
+            stockTailleSelectionnee = Number(stocksCouleur[tailleChoisie.value] || 0);
+        }
         quantite.max = stockTailleSelectionnee > 0 ? Math.min(stockTailleSelectionnee, 10) : 1;
         if (stockTailleSelectionnee === 0) quantite.value = 1;
         if (Number(quantite.value) > Number(quantite.max)) quantite.value = quantite.max;
@@ -163,16 +204,17 @@ chargerProduits().then((produits) => {
         } else {
             disponibiliteProduit.textContent = "Disponibilité : choisissez une couleur et une taille en stock";
         }
-    };
+    }
 
-    document.querySelectorAll('input[name="couleur"]').forEach((choix) => {
-        choix.addEventListener("change", mettreAJourStockTaille);
-    });
-    document.querySelectorAll('input[name="taille"]').forEach((choix) => {
-        choix.addEventListener("change", mettreAJourStockTaille);
-    });
+    const choixCouleurs = document.querySelectorAll('input[name="couleur"]');
+    for (let i = 0; i < choixCouleurs.length; i++) {
+        choixCouleurs[i].addEventListener('change', mettreAJourStockTaille);
+    }
+    for (let i = 0; i < choixTailles.length; i++) {
+        choixTailles[i].addEventListener('change', mettreAJourStockTaille);
+    }
     mettreAJourStockTaille();
-}).catch((erreur) => {
+}).catch(function (erreur) {
     console.error("Impossible de charger la fiche produit :", erreur);
     nomProduit.textContent = "Impossible de charger le produit";
     descriptionProduit.textContent = "Réessayez plus tard.";
@@ -184,18 +226,18 @@ chargerProduits().then((produits) => {
  * ============================================================ */
 
 // Affiche le total d'articles déjà présent dans le panier.
-const panierInitial = JSON.parse(localStorage.getItem("panier")) || [];
-const totalArticles = panierInitial.reduce(
-    (total, article) => total + (Number(article.quantite) || 0),
-    0
-);
+const panierInitial = JSON.parse(localStorage.getItem('panier')) || [];
+let totalArticles = 0;
+for (let i = 0; i < panierInitial.length; i++) {
+    totalArticles += Number(panierInitial[i].quantite) || 0;
+}
 compteurPanier.textContent = totalArticles;
 
 /* ============================================================
  * 5. AJOUT AU PANIER (envoi du formulaire)
  * ============================================================ */
 
-form.addEventListener("submit", (event) => {
+form.addEventListener('submit', function (evenement) {
 
     erreurCouleur.textContent = "";
     erreurTaille.textContent = "";
@@ -213,12 +255,12 @@ form.addEventListener("submit", (event) => {
     }
 
     if (couleur === null || taille === null) {
-        event.preventDefault();
+        evenement.preventDefault();
         return;
     }
 
     // Enregistre le produit dans le panier du navigateur.
-    event.preventDefault();
+    evenement.preventDefault();
 
     // Construit l'objet produit.
     const produit = {
@@ -232,12 +274,15 @@ form.addEventListener("submit", (event) => {
     };
 
     // Récupère le panier existant, ajoute le produit, puis l'enregistre.
-    const panier = JSON.parse(localStorage.getItem("panier")) || [];
+    const panier = JSON.parse(localStorage.getItem('panier')) || [];
     panier.push(produit);
-    localStorage.setItem("panier", JSON.stringify(panier));
+    localStorage.setItem('panier', JSON.stringify(panier));
 
     // Calcule et affiche le nombre d'articles.
-    const nombreArticles = panier.reduce((total, article) => total + article.quantite, 0);
+    let nombreArticles = 0;
+    for (let i = 0; i < panier.length; i++) {
+        nombreArticles += panier[i].quantite;
+    }
     compteurPanier.textContent = nombreArticles;
 });
 
@@ -246,14 +291,14 @@ form.addEventListener("submit", (event) => {
  * ============================================================ */
 
 // Bouton +
-plus.addEventListener("click", () => {
+plus.addEventListener('click', function () {
     if (produitSelectionne && Number(quantite.value) < Math.min(stockTailleSelectionnee, 10)) {
         quantite.value = Number(quantite.value) + 1;
     }
 });
 
 // Bouton -
-moins.addEventListener("click", () => {
+moins.addEventListener('click', function () {
     if (Number(quantite.value) > 1) {
         quantite.value = Number(quantite.value) - 1;
     }
@@ -263,10 +308,10 @@ moins.addEventListener("click", () => {
  * 7. ZOOM DE L'IMAGE
  * ============================================================ */
 
-image.addEventListener("mouseover", () => {
+image.addEventListener('mouseover', function () {
     image.classList.add("zoom");
 });
 
-image.addEventListener("mouseout", () => {
+image.addEventListener('mouseout', function () {
     image.classList.remove("zoom");
 });

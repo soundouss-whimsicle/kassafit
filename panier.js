@@ -27,10 +27,10 @@ const panier = JSON.parse(localStorage.getItem("panier")) || [];
 
 // Affiche le nombre total d'articles dans le badge du panier.
 function afficherCompteur() {
-    const nombreArticles = panier.reduce(
-        (total, article) => total + (Number(article.quantite) || 0),
-        0
-    );
+    let nombreArticles = 0;
+    for (let i = 0; i < panier.length; i++) {
+        nombreArticles += Number(panier[i].quantite) || 0;
+    }
     if (compteurPanier) compteurPanier.textContent = nombreArticles;
 }
 
@@ -63,7 +63,8 @@ if (panier.length === 0) {
  * 4. LIGNES DU PANIER
  * ============================================================ */
 
-panier.forEach((article, index) => {
+for (let index = 0; index < panier.length; index++) {
+    const article = panier[index];
 
     // --- Création de la ligne et de ses cellules ---
     const ligne = document.createElement("tr");
@@ -78,7 +79,6 @@ panier.forEach((article, index) => {
 
     // --- Sélecteur de quantité (1 à 10) ---
     const selectQuantite = document.createElement("select");
-    selectQuantite.setAttribute("aria-label", `Quantité de ${article.nom}`);
     for (let quantite = 1; quantite <= 10; quantite++) {
         const option = document.createElement("option");
         option.value = quantite;
@@ -120,7 +120,7 @@ panier.forEach((article, index) => {
     total += sousTotalCourant;
 
     // --- Changement de quantité : recalcule la ligne et les totaux ---
-    selectQuantite.addEventListener("change", () => {
+    selectQuantite.addEventListener('change', function () {
         article.quantite = Number(selectQuantite.value);
         localStorage.setItem("panier", JSON.stringify(panier));
         afficherCompteur();
@@ -136,7 +136,7 @@ panier.forEach((article, index) => {
     boutonSupprimer.innerHTML = '<i class="fa-solid fa-trash"></i>';
     celluleAction.appendChild(boutonSupprimer);
 
-    boutonSupprimer.addEventListener("click", () => {
+    boutonSupprimer.addEventListener('click', function () {
         panier.splice(index, 1);
         localStorage.setItem("panier", JSON.stringify(panier));
         location.reload();
@@ -150,7 +150,7 @@ panier.forEach((article, index) => {
     ligne.appendChild(celluleAction);
 
     listeProduits.appendChild(ligne);
-});
+}
 
 /* ============================================================
  * 5. TOTAUX
@@ -174,7 +174,7 @@ const boutonConfirmerPaiement = document.querySelector("#confirmerPaiement");
 
 boutonCheckout.hidden = panier.length === 0;
 
-boutonCheckout.addEventListener("click", async () => {
+boutonCheckout.addEventListener('click', async function () {
     panneauCheckout.hidden = false;
     messageCheckout.textContent = "";
     lienConnexionCheckout.hidden = true;
@@ -197,12 +197,12 @@ boutonCheckout.addEventListener("click", async () => {
     panneauCheckout.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
-formulaireCheckout.addEventListener("submit", async (event) => {
-    event.preventDefault();
+formulaireCheckout.addEventListener('submit', async function (evenement) {
+    evenement.preventDefault();
     messageCheckout.textContent = "";
     lienConnexionCheckout.hidden = true;
 
-    const panierActuel = JSON.parse(localStorage.getItem("panier")) || [];
+    const panierActuel = JSON.parse(localStorage.getItem('panier')) || [];
     if (panierActuel.length === 0) {
         messageCheckout.textContent = "Votre panier est vide.";
         return;
@@ -210,6 +210,12 @@ formulaireCheckout.addEventListener("submit", async (event) => {
 
     boutonConfirmerPaiement.disabled = true;
     try {
+        const paiementChoisi = formulaireCheckout.querySelector('input[name="paiement"]:checked');
+        let typePaiement = '';
+        if (paiementChoisi) {
+            typePaiement = paiementChoisi.value;
+        }
+
         const reponse = await fetch("panier_commande.php", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -217,7 +223,7 @@ formulaireCheckout.addEventListener("submit", async (event) => {
                 nom: document.querySelector("#nomClient").value,
                 adresse: document.querySelector("#adresseLivraison").value,
                 telephone: document.querySelector("#telephoneClient").value,
-                paiement: formulaireCheckout.querySelector('input[name="paiement"]:checked')?.value,
+                paiement: typePaiement,
                 panier: panierActuel
             })
         });
@@ -230,8 +236,10 @@ formulaireCheckout.addEventListener("submit", async (event) => {
         }
 
         // Le navigateur ne vide le panier qu'après la confirmation du serveur.
-        localStorage.removeItem("panier");
-        listeProduits.replaceChildren();
+        localStorage.removeItem('panier');
+        while (listeProduits.firstChild) {
+            listeProduits.removeChild(listeProduits.firstChild);
+        }
         tablePanier.hidden = true;
         panierVide.hidden = false;
         boutonCheckout.hidden = true;

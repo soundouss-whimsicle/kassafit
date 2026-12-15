@@ -20,30 +20,23 @@ require_once __DIR__ . '/db.php';
  * PANIER
  * ============================================================ */
 
-/** Récupère le panier de l'utilisateur (ou de la session), le crée s'il n'existe pas. */
-function getOrCreatePanier(?int $idUtilisateur, ?string $sessionId): int
+/** Reçoit l'identifiant du client et renvoie l'identifiant de son panier. */
+function getOrCreatePanier(int $idUtilisateur): int
 {
     $pdo = getPDO();
-
-    if ($idUtilisateur !== null) {
-        $stmt = $pdo->prepare('SELECT id_panier FROM panier WHERE id_utilisateur = ? LIMIT 1');
-        $stmt->execute([$idUtilisateur]);
-    } else {
-        $stmt = $pdo->prepare('SELECT id_panier FROM panier WHERE session_id = ? AND id_utilisateur IS NULL LIMIT 1');
-        $stmt->execute([$sessionId]);
-    }
-
+    $stmt = $pdo->prepare('SELECT id_panier FROM panier WHERE id_utilisateur = ? LIMIT 1');
+    $stmt->execute([$idUtilisateur]);
     $id = $stmt->fetchColumn();
     if ($id) {
         return (int) $id;
     }
 
-    $stmt = $pdo->prepare('INSERT INTO panier (id_utilisateur, session_id) VALUES (?, ?)');
-    $stmt->execute([$idUtilisateur, $sessionId]);
+    $stmt = $pdo->prepare('INSERT INTO panier (id_utilisateur) VALUES (?)');
+    $stmt->execute([$idUtilisateur]);
     return (int) $pdo->lastInsertId();
 }
 
-/** Ajoute un produit au panier (incrémente la quantité si la ligne existe déjà). */
+/** Reçoit les identifiants du panier, du produit et de la taille, puis ajoute la quantité. */
 function ajouterAuPanier(int $idPanier, int $idProduit, ?int $idTaille, int $quantite = 1): void
 {
     $pdo = getPDO();
@@ -69,65 +62,10 @@ function ajouterAuPanier(int $idPanier, int $idProduit, ?int $idTaille, int $qua
     $pdo->prepare('UPDATE panier SET date_maj = CURRENT_TIMESTAMP WHERE id_panier = ?')->execute([$idPanier]);
 }
 
-/** Retourne les lignes du panier. */
-function getLignesPanier(int $idPanier): array
-{
-    $stmt = getPDO()->prepare('SELECT * FROM ligne_panier WHERE id_panier = ? ORDER BY date_ajout');
-    $stmt->execute([$idPanier]);
-    return $stmt->fetchAll();
-}
-
-/** Modifie la quantité d'une ligne (supprime la ligne si quantité <= 0). */
-function modifierQuantite(int $idLignePanier, int $quantite): void
-{
-    $pdo = getPDO();
-
-    if ($quantite <= 0) {
-        supprimerLignePanier($idLignePanier);
-        return;
-    }
-
-    $pdo->prepare('UPDATE ligne_panier SET quantite = ? WHERE id_ligne_panier = ?')
-        ->execute([$quantite, $idLignePanier]);
-}
-
-/** Supprime une ligne du panier. */
-function supprimerLignePanier(int $idLignePanier): void
-{
-    getPDO()->prepare('DELETE FROM ligne_panier WHERE id_ligne_panier = ?')->execute([$idLignePanier]);
-}
-
-/** Vide toutes les lignes d'un panier. */
+/** Reçoit l'identifiant du panier et supprime ses lignes. Ne renvoie rien. */
 function viderPanier(int $idPanier): void
 {
     getPDO()->prepare('DELETE FROM ligne_panier WHERE id_panier = ?')->execute([$idPanier]);
-}
-
-/** Fusionne le panier de session dans celui de l'utilisateur après connexion. */
-function fusionnerPaniers(string $sessionId, int $idUtilisateur): void
-{
-    $pdo = getPDO();
-
-    $stmt = $pdo->prepare('SELECT id_panier FROM panier WHERE session_id = ? AND id_utilisateur IS NULL');
-    $stmt->execute([$sessionId]);
-    $idPanierSession = $stmt->fetchColumn();
-    if (!$idPanierSession) {
-        return;
-    }
-
-    $idPanierUser = getOrCreatePanier($idUtilisateur, null);
-
-    foreach (getLignesPanier((int) $idPanierSession) as $l) {
-        ajouterAuPanier(
-            $idPanierUser,
-            (int) $l['id_produit'],
-            $l['id_taille'] !== null ? (int) $l['id_taille'] : null,
-            (int) $l['quantite']
-        );
-    }
-
-    // Les lignes du panier de session sont supprimées en cascade.
-    $pdo->prepare('DELETE FROM panier WHERE id_panier = ?')->execute([$idPanierSession]);
 }
 
 /* ============================================================
@@ -135,7 +73,7 @@ function fusionnerPaniers(string $sessionId, int $idUtilisateur): void
  * ============================================================ */
 
 /**
- * Transforme le panier en commande (transaction), en relisant les prix dans `produit`.
+ * Reçoit le client, le panier et ses coordonnées. Crée la commande et renvoie son identifiant.
  */
 function creerCommande(int $idUtilisateur, int $idPanier, string $adresse, string $telephone): int
 {
@@ -182,7 +120,8 @@ function creerCommande(int $idUtilisateur, int $idPanier, string $adresse, strin
         }
 
         // Le paiement est fictif : le statut indique clairement la simulation.
-        changerStatutCommande($idCommande, 'payee_demo');
+        $pdo->prepare('UPDATE commande SET statut = ? WHERE id_commande = ?')
+            ->execute(['payee_demo', $idCommande]);
 
         // Décrémente le stock de chaque variante après le paiement démo.
         // La condition sur le stock rend le contrôle atomique en cas de commandes simultanées.
@@ -217,32 +156,11 @@ function creerCommande(int $idUtilisateur, int $idPanier, string $adresse, strin
     }
 }
 
-/** Retourne les commandes d'un utilisateur (la plus récente d'abord). */
-function getCommandesUtilisateur(int $idUtilisateur): array
-{
-    $stmt = getPDO()->prepare('SELECT * FROM commande WHERE id_utilisateur = ? ORDER BY date_commande DESC');
-    $stmt->execute([$idUtilisateur]);
-    return $stmt->fetchAll();
-}
-
-/** Retourne les lignes d'une commande. */
-function getLignesCommande(int $idCommande): array
-{
-    $stmt = getPDO()->prepare('SELECT * FROM ligne_commande WHERE id_commande = ?');
-    $stmt->execute([$idCommande]);
-    return $stmt->fetchAll();
-}
-
-/** Change le statut d'une commande. */
-function changerStatutCommande(int $idCommande, string $statut): void
-{
-    getPDO()->prepare('UPDATE commande SET statut = ? WHERE id_commande = ?')->execute([$statut, $idCommande]);
-}
-
 /* ============================================================
  * POINT D'ENTRÉE DU CHECKOUT (requêtes fetch depuis panier.js)
  * ============================================================ */
 
+/** Reçoit un code HTTP et des données, puis envoie le JSON et arrête le script. */
 function repondreCheckout(int $code, array $donnees): void
 {
     http_response_code($code);
@@ -251,11 +169,13 @@ function repondreCheckout(int $code, array $donnees): void
     exit;
 }
 
+/** Reçoit un nom et renvoie le même texte sans différences d'espaces ou de casse. */
 function normaliserNomCheckout(string $nom): string
 {
     return strtolower(preg_replace('/\s+/', ' ', trim($nom)));
 }
 
+/** Lit la requête du panier, vérifie ses données et crée la commande. Ne renvoie rien. */
 function traiterCheckout(): void
 {
     if (basename($_SERVER['SCRIPT_NAME'] ?? '') !== 'panier_commande.php') {
@@ -371,7 +291,7 @@ function traiterCheckout(): void
             ];
         }
 
-        $idPanier = getOrCreatePanier((int) $idUtilisateur, null);
+        $idPanier = getOrCreatePanier((int) $idUtilisateur);
         viderPanier($idPanier);
         foreach ($articlesValides as $article) {
             ajouterAuPanier($idPanier, $article['id_produit'], $article['id_taille'], $article['quantite']);

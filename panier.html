@@ -14,7 +14,7 @@
 
         <!-- ===== En-tête : logo, compte, panier (avec compteur) ===== -->
         <header>
-            <a href="Acceuil.html"><img src="images/logoo.png" alt="logo KASSAH" width="100" height="auto"></a>
+            <a href="Acceuil.php"><img src="images/logoo.png" alt="logo KASSAH" width="100" height="auto"></a>
             <!-- La classe avatar aligne les icônes à droite de la barre de navigation. -->
             <a href="Authentification.html"><img src="images/avatar-utilisateur.png" alt="avatar de l'utilisateur"  class="avatar"></a>
             <a href="panier.html"><img src="images/avatar-panier.png" alt="avatar du panier" class="avatar"><span id="badgePanier" class="badge-panier">0</span></a>
@@ -26,7 +26,7 @@
             <img src="images/avatar-panier.png" alt="image du produit" id="imageProduit">
             <p>Votre panier est actuellement vide!</p>
             <p>Il semblerait que vous n'ayez pas encore trouvé votre coup de cœur.</p>
-            <button><a href="Acceuil.html">Retour à l'accueil</a></button>
+            <button><a href="Acceuil.php">Retour à l'accueil</a></button>
         </div>
 
         <!-- ===== Liste des articles du panier ===== -->
@@ -89,13 +89,13 @@
                 </fieldset>
                 <p>Paiement fictif destiné à la démonstration du site. Aucune transaction bancaire réelle ne sera effectuée.</p>
 
-                <p id="checkoutMessage" role="alert" aria-live="polite"></p>
+                <p id="checkoutMessage"></p>
                 <p id="checkoutLogin" hidden>Vous devez vous connecter avant de commander. <a href="Authentification.html">Se connecter</a></p>
                 <button type="submit" id="confirmerPaiement">Confirmer le paiement</button>
             </form>
         </section>
 
-        <section id="confirmationCommande" aria-live="polite" hidden>
+        <section id="confirmationCommande" hidden>
             <h2 id="messageConfirmation">Paiement démo réussi !</h2>
             <p>Votre commande a été confirmée avec succès. Merci d'avoir choisi KASSAH.</p>
             <p>Ce paiement était une simulation ; aucune transaction bancaire réelle n'a été effectuée.</p>
@@ -104,7 +104,7 @@
 
         <!-- ===== Pied de page ===== -->
          <footer>
-            <a href="Acceuil.html">Aide</a>
+            <a href="Acceuil.php">Aide</a>
             <p>Trouvez nous sur:</p>
             <a href="#"><img src="images/instagram.png" alt="avatar d'Instagram" width="24" height="24"></a>
             <a href="#"><img src="images/facebook.png" alt="avatar de Facebook" width="24" height="24"></a>

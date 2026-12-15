@@ -1,4 +1,3 @@
-
 <?php
 /**
  * ============================================================
@@ -18,11 +17,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // --- Récupération des champs ---
     // trim() supprime les espaces au début et à la fin de la saisie.
-    $prenom     = trim($_POST['prenom']);
-    $nom        = trim($_POST['nom']);
-    $email      = trim($_POST['email']);
-    $password   = $_POST['password'];
-    $confirm    = $_POST['confirm'];
+    $prenom = trim($_POST['prenom'] ?? '');
+    $nom = trim($_POST['nom'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
+    $confirm = $_POST['confirm'] ?? '';
     $conditions = isset($_POST['conditions']);
 
     // --- Validations ---
@@ -46,25 +45,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         die('Les mots de passe ne correspondent pas.');
     }
 
-    // Conditions d'utilisation
-    $conditions = isset($_POST['conditions']);
-
+    // Vérifie que la case d'acceptation a été cochée.
     if (!$conditions) {
         die("Vous devez accepter les conditions d'utilisation.");
     }
 
     // --- Vérification : l'email existe-t-il déjà ? ---
     // [$email] : la valeur est passée en paramètre de la requête préparée.
-    $req = $bdd->prepare('SELECT id FROM utilisateurs WHERE email = ?');
-    $req->execute([$email]);
-    if ($req->fetch()) {
+    $requeteEmail = $bdd->prepare('SELECT id FROM utilisateurs WHERE email = ?');
+    $requeteEmail->execute([$email]);
+    if ($requeteEmail->fetch()) {
         die("Ce nom d'utilisateur ou cet email est déjà utilisé.");
     }
 
     // --- Enregistrement avec mot de passe haché ---
-    $hash = password_hash($password, PASSWORD_DEFAULT);
-    $req = $bdd->prepare('INSERT INTO utilisateurs (prenom, nom, email, password) VALUES (?, ?, ?, ?)');
-    $req->execute([$prenom, $nom, $email, $hash]);
+    $motDePasseHache = password_hash($password, PASSWORD_DEFAULT);
+    $requeteInscription = $bdd->prepare('INSERT INTO utilisateurs (prenom, nom, email, password) VALUES (?, ?, ?, ?)');
+    $requeteInscription->execute([$prenom, $nom, $email, $motDePasseHache]);
 
     // Redirection vers la page de connexion.
     header('Location: Authentification.html');

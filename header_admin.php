@@ -8,8 +8,10 @@
  * ============================================================
  */
 
-// include : récupère le titre défini par la page admin.
-$titrePageAdmin = isset($titrePageAdmin) ? $titrePageAdmin : 'Administration KASSAFIT';
+// Le titre peut être défini par la page avant son inclusion.
+if (!isset($titrePageAdmin)) {
+    $titrePageAdmin = 'Administration KASSAFIT';
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -17,15 +19,17 @@ $titrePageAdmin = isset($titrePageAdmin) ? $titrePageAdmin : 'Administration KAS
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($titrePageAdmin, ENT_QUOTES, 'UTF-8') ?></title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style2.css">
 </head>
 <body>
     <header>
         <h1><?= htmlspecialchars($titrePageAdmin, ENT_QUOTES, 'UTF-8') ?></h1>
-        <nav aria-label="Menu d'administration">
+        <nav>
+            <a href="admin/index.php">Tableau de bord</a>
             <a href="admin.php">Produits</a>
             <a href="ajouter_produit.php">Ajouter</a>
-            <a href="Acceuil.html">Retour au site</a>
+            <a href="admin/commandes.php">Commandes</a>
+            <a href="Acceuil.php">Retour au site</a>
         </nav>
     </header>
     <main class="administration">

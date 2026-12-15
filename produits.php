@@ -104,14 +104,15 @@ try {
 
     // --- Mise en forme du JSON ------------------------------
     // Garde tailles comme une liste de noms pour rester compatible avec catalogue.js.
-    $produits = array_map(function (array $ligne) use ($stocksParProduit, $imagesParProduit): array {
+    $produits = [];
+    foreach ($lignes as $ligne) {
         $taillesAvecStock = [];
         foreach (array_filter(explode('||', $ligne['stocks_tailles'])) as $stockTaille) {
             [$taille, $quantite] = explode(':', $stockTaille, 2);
             $taillesAvecStock[] = ['taille' => $taille, 'stock' => (int) $quantite];
         }
 
-        return [
+        $produits[] = [
             'id'               => (int) $ligne['id'],
             'nom'              => $ligne['nom'],
             'description'      => $ligne['description'] ?? '',
@@ -126,7 +127,7 @@ try {
             'imagesParCouleur' => $imagesParProduit[$ligne['id']] ?? [],
             'stock'            => (int) $ligne['stock'],
         ];
-    }, $lignes);
+    }
 
     // --- Envoi de la réponse --------------------------------
     if (isset($idProduit)) {

@@ -3,7 +3,7 @@
  * ============================================================
  * Fichier : categories_admin.php
  * Rôle    : charge la liste des catégories dans le tableau $categories.
- * Utilisé : par ajouter_produit.php et modifier_produit.php (include).
+ * Utilisé : par ajouter_produit.php.
  * Requiert: que $bdd soit déjà défini (config.php).
  * ============================================================
  */

@@ -35,9 +35,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $image            = trim($_POST['image'] ?? '');
     $categorieChoisie = $_POST['id_categorie'] ?? '';
     $stockInitial     = $_POST['stock'] ?? '';
-    $couleursChoisies = is_array($_POST['couleurs'] ?? null)
-        ? array_values(array_filter($_POST['couleurs'], 'is_scalar'))
-        : [];
+    $couleursChoisies = $_POST['couleurs'] ?? [];
+    if (!is_array($couleursChoisies)) {
+        $couleursChoisies = [];
+    }
 
     // --- Validation PHP (cours) : vérifie les valeurs avant de les enregistrer ---
     if ($nom === '') {

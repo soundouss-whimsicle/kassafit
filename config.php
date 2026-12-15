@@ -14,8 +14,6 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 }
 
 // --- Paramètres de connexion ----------------------------------
-// TODO (équipe) : le nom de la base ici est « vetshop », alors que le dump
-// et test_db.php parlent de « veteshop ». Vérifier le vrai nom dans phpMyAdmin.
 $dsn = 'mysql:host=localhost;dbname=veteshop;charset=utf8mb4';
 $utilisateur = 'root';
 $motDePasse = '';
@@ -25,6 +23,6 @@ try {
     $bdd = new PDO($dsn, $utilisateur, $motDePasse, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     ]);
-}catch (PDOException $e) {
+} catch (PDOException $e) {
     die('Erreur : ' . $e->getMessage());
 }

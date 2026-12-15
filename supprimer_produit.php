@@ -18,7 +18,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: admin.php');
     exit;
 }
-
 // --- Identifiant du produit -----------------------------------
 $idProduit = filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT);
 if ($idProduit === false || $idProduit < 1) {

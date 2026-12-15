@@ -2,32 +2,15 @@
 /**
  * ============================================================
  * Fichier : db.php
- * Rôle    : connexion PDO à la base « kassafit » via getPDO().
- * Utilisé : uniquement par panier_commande.php.
- * Note    : le reste du site utilise config.php ($bdd).
+ * Rôle    : donne au panier et aux commandes la connexion de config.php.
  * ============================================================
  */
 
-// --- Paramètres de connexion ----------------------------------
-const DB_HOST = '127.0.0.1';
-const DB_NAME = 'veteshop';
-const DB_USER = 'root';   
-const DB_PASS = '';     
+require_once __DIR__ . '/config.php';
 
-// --- Fonction de connexion ------------------------------------
-// Retourne toujours la même connexion (variable static).
+// Renvoie la connexion déjà ouverte dans config.php.
 function getPDO(): PDO
 {
-    static $pdo = null;
-
-    if ($pdo === null) {
-        $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
-        $pdo = new PDO($dsn, DB_USER, DB_PASS, [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES   => false,
-        ]);
-    }
-
-    return $pdo;
+    global $bdd;
+    return $bdd;
 }

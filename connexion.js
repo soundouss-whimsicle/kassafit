@@ -1,42 +1,37 @@
-/**
- * Valide le formulaire de connexion avant son envoi à connexion.php.
- */
+/* Vérifie les champs du formulaire de connexion avant son envoi. */
 
-const formulaireConnexion = document.getElementById("connexion");
-const messageErreur = document.getElementById("erreur");
+const formulaireConnexion = document.getElementById('connexion');
+const messageErreur = document.getElementById('erreur');
 
-/* ===== Validation de l'email ===== */
-
+// Reçoit une adresse e-mail et indique si son format est valide.
 function estEmailValide(email) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-/* ===== Vérification du formulaire ===== */
-
+// Lit le formulaire et renvoie un message si une valeur est incorrecte.
 function verifierFormulaire() {
-    const email = document.getElementById("email").value.trim();
-    const mdp = document.getElementById("password").value;
+    const email = document.getElementById('email').value.trim();
+    const motDePasse = document.getElementById('password').value;
 
-    if (email === "" || mdp === "") {
-        return "Remplis tous les champs.";
+    if (email === '' || motDePasse === '') {
+        return 'Remplis tous les champs.';
     }
 
     if (!estEmailValide(email)) {
         return "L'adresse e-mail n'est pas valide.";
     }
 
-    return "";
+    return '';
 }
 
-/* ===== Envoi du formulaire ===== */
-
-formulaireConnexion.addEventListener("submit", (event) => {
+// Bloque l'envoi seulement si le formulaire contient une erreur.
+formulaireConnexion.addEventListener('submit', function (evenement) {
     const erreur = verifierFormulaire();
 
-    if (erreur !== "") {
-        event.preventDefault();
+    if (erreur !== '') {
+        evenement.preventDefault();
         messageErreur.textContent = erreur;
     } else {
-        messageErreur.textContent = "";
+        messageErreur.textContent = '';
     }
 });

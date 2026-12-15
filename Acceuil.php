@@ -1,3 +1,12 @@
+<?php
+// La session choisit les options du menu du compte.
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+$estAdministrateur = isset($_SESSION['user_id'], $_SESSION['role'])
+    && $_SESSION['role'] === 'admin';
+$utilisateurConnecte = isset($_SESSION['user_id']);
+?>
 <!DOCTYPE html>
 <html lang="fr">
     <head>
@@ -13,18 +22,32 @@
         <!-- ===== En-tête : logo, recherche, icônes ===== -->
         <header class="enteteAccueil">
             <!-- Le logo est le premier élément du header. -->
-            <a class="logoAccueil" href="Acceuil.html"><img src="images/logoo.png" alt="logo KASSAH" width="100" height="auto"></a>
+            <a class="logoAccueil" href="Acceuil.php"><img src="images/logoo.png" alt="logo KASSAH" width="100" height="auto"></a>
 
             <!-- La recherche reste au milieu du header pour catalogue.js. -->
             <form id="formRecherche">
-                <input type="search" id="rechercheProduits" placeholder="Rechercher" aria-label="Rechercher un produit">
-                <a href="#" id="boutonRecherche" aria-label="Lancer la recherche"><img src="images/avatar-recherche.png" alt="" width="24" height="24"></a>
+                <input type="search" id="rechercheProduits" placeholder="Rechercher">
+                <a href="#" id="boutonRecherche"><img src="images/avatar-recherche.png" alt="" width="24" height="24"></a>
             </form>
 
             <!-- Les icônes sont regroupées tout à droite. -->
             <div class="actionsAccueil">
-                <a href="Authentification.html" aria-label="Mon compte"><img src="images/avatar-utilisateur.png" alt="" width="24" height="24" class="avatar"></a>
-                <a href="panier.html" aria-label="Mon panier"><img src="images/avatar-panier.png" alt="" width="24" height="24" class="avatar"><span id="badgePanier" class="badge-panier">0</span></a>
+                <div class="menuCompte">
+                    <?php if (!$utilisateurConnecte) { ?>
+                        <a href="Authentification.html"><img src="images/avatar-utilisateur.png" alt="" width="24" height="24" class="avatar"></a>
+                    <?php } else { ?>
+                        <button class="boutonCompte" id="boutonCompte" type="button">
+                            <img src="images/avatar-utilisateur.png" alt="" width="24" height="24" class="avatar">
+                        </button>
+                        <div class="menuCompte-liste" id="menuCompte" hidden>
+                            <?php if ($estAdministrateur) { ?>
+                                <a href="admin/index.php">Tableau de bord</a>
+                            <?php } ?>
+                            <a href="se_deconnecter.php">Déconnexion</a>
+                        </div>
+                    <?php } ?>
+                </div>
+                <a href="panier.html"><img src="images/avatar-panier.png" alt="" width="24" height="24" class="avatar"><span id="badgePanier" class="badge-panier">0</span></a>
             </div>
         </header>
 
@@ -32,7 +55,7 @@
         <nav>
             <p>Menu</p>
             <ul>
-                <li><a href="Acceuil.html">Accueil</a></li>
+                <li><a href="Acceuil.php">Accueil</a></li>
                 <li><a href="#nouveauxEnsembles">Catégories</a></li>
                 <li><a href="sets.html">Sets</a></li>
                 <li><a href="tops.html">Tops</a></li>
@@ -44,7 +67,7 @@
         <section>
             <div class="banniereAccueil">
                 <img src="images/Nouvelle Collection Fitness Rose.png" alt="Nouvelle collection fitness rose">
-                <a class="lienBanniere" href="#nouveauxEnsembles" aria-label="Découvrir la collection"></a>
+            <a class="lienBanniere" href="#nouveauxEnsembles"></a>
             </div>
             <h1>Bienvenue sur notre site!</h1>
             <p>Découvrez nos produits et offres spéciales.</p>
@@ -66,7 +89,7 @@
 
         <!-- ===== Pied de page ===== -->
         <footer>
-            <a href="Acceuil.html">Aide</a>
+            <a href="Acceuil.php">Aide</a>
             <p>Trouvez nous sur:</p>
             <a href="#"><img src="images/instagram.png" alt="avatar d'Instagram" width="24" height="24"></a>
             <a href="#"><img src="images/facebook.png" alt="avatar de Facebook" width="24" height="24"></a>
@@ -76,5 +99,15 @@
 
         <!-- ===== Scripts ===== -->
         <script src="catalogue.js" defer></script>
+        <script>
+            const boutonCompte = document.getElementById('boutonCompte');
+            const menuCompte = document.getElementById('menuCompte');
+
+            if (boutonCompte) {
+                boutonCompte.addEventListener('click', function () {
+                    menuCompte.hidden = !menuCompte.hidden;
+                });
+            }
+        </script>
     </body>
 </html>

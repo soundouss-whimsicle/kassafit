@@ -12,6 +12,6 @@ require_once __DIR__ . '/config.php';
 // --- Déconnexion ----------------------------------------------
 session_destroy();
 
-// Redirection vers l'accueil (la page d'accueil du site est Acceuil.html).
-header('Location: Acceuil.html');
+// Retourne à la page d'accueil.
+header('Location: Acceuil.php');
 exit;

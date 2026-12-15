@@ -140,6 +140,8 @@ header > a:has(> .avatar) + a:has(> .avatar) {
 
 /* Le header aligne le logo, la recherche et les icônes dans cet ordre. */
 .enteteAccueil {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 24px;
 }
 
@@ -147,6 +149,71 @@ header > a:has(> .avatar) + a:has(> .avatar) {
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-shrink: 0;
+}
+
+.menuCompte {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.boutonCompte {
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+    line-height: 0;
+    cursor: pointer;
+}
+
+.boutonCompte .avatar {
+    display: block;
+}
+
+.boutonCompte:focus-visible .avatar {
+    outline: 2px solid var(--color-1);
+    outline-offset: 3px;
+}
+
+.menuCompte-liste {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    z-index: 300;
+    width: max-content;
+    min-width: 170px;
+    max-width: calc(100vw - 24px);
+    padding: 7px;
+    border: 1px solid var(--rose-clair);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(74, 43, 58, 0.16);
+    transform: translateX(-50%);
+}
+
+.menuCompte-liste[hidden] {
+    display: none;
+}
+
+.menuCompte-liste a {
+    display: block;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--color-1);
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.menuCompte-liste a:hover,
+.menuCompte-liste a:focus-visible {
+    background: var(--rose-clair);
+    outline: none;
 }
 
 /* Logo */
@@ -194,11 +261,10 @@ body > form:focus-within {
 
 /* La marge place la recherche après le logo et garde les icônes à droite. */
 header #formRecherche {
-    flex: 1 1 0;
-    width: 100%;
+    width: 68%;
     min-width: 0;
     max-width: none;
-    margin: 0 32px;
+    margin: 0 auto;
 }
 
 /* Recherche de la fiche produit (hors header) */
@@ -1130,6 +1196,56 @@ header h1 {
     margin: 32px auto;
 }
 
+/* Champ de recherche centré dans les listes d'administration. */
+.recherche-admin {
+    display: flex;
+    width: min(440px, 100%);
+    margin: 22px auto;
+    padding: 5px 6px 5px 16px;
+    border: 1px solid var(--rose-clair);
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: var(--ombre);
+}
+
+.recherche-admin:focus-within {
+    border-color: var(--rose);
+}
+
+.recherche-admin input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    color: var(--texte);
+    background: transparent;
+    font-size: 14px;
+}
+
+.recherche-admin button {
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--color-1);
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.recherche-admin button:hover {
+    background: #762c47;
+}
+
+.texte-cache {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+}
+
 .tableAdmin {
     width: 100%;
     margin-top: 20px;
@@ -1340,11 +1456,18 @@ header h1 {
     }
 
     .enteteAccueil {
+        display: flex;
         flex-wrap: wrap;
+    }
+
+    .actionsAccueil {
+        margin-left: auto;
     }
 
     header #formRecherche {
         order: 3;
+        flex: 1 0 100%;
+        width: 100%;
         flex-basis: 100%;
         max-width: 100%;
         margin: 0;

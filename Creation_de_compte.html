@@ -10,10 +10,10 @@
 <body>
     <!-- ===== En-tête : logo + menu ===== -->
     <header class="entete">
-        <a href="Acceuil.html"><img src="images/logoo.png" alt="logo KASSAH" width="100" height="auto"></a>
+        <a href="Acceuil.php"><img src="images/logoo.png" alt="logo KASSAH" width="100" height="auto"></a>
         <nav>
             <ul class="menu">
-                <li><a href="Acceuil.html">Accueil</a></li>
+                <li><a href="Acceuil.php">Accueil</a></li>
                 <li>Catégories</li>
                 <li><a href="sets.html">Sets</a></li>
                 <li><a href="tops.html">Tops</a></li>
@@ -28,12 +28,8 @@
             <article class="carte">
                 <h1>Créer un compte</h1>
 
-                <!-- novalidate : empêche le navigateur de valider le formulaire lui-même.
-                     La validation est gérée en JavaScript (et côté serveur en PHP),
-                     ce qui donne un contrôle précis sur les messages d'erreur. -->
                 <form id="inscription" method="post" action="inscription.php" novalidate>
 
-                    <!-- L'attribut name des champs est celui utilisé par PHP ($_POST['...']). -->
                     <div class="champ">
                         <label for="prenom">Prénom</label>
                         <input type="text" id="prenom" name="prenom">
@@ -48,17 +44,6 @@
                         <label for="email">E-mail</label>
                         <input type="email" id="email" name="email">
                     </div>
-
-                    <!-- Champ désactivé : peut-être à retirer de la création de compte.
-                    <div class="champ">
-                        <label for="categorie">Catégorie préférée</label>
-                        <select id="categorie" name="categorie">
-                            <option value="Sets">Sets</option>
-                            <option value="Tops">Tops</option>
-                            <option value="Bottoms">Bottoms</option>
-                        </select>
-                    </div>
-                    -->
 
                     <div class="champ">
                         <label for="nouveau-mdp">Mot de passe</label>
