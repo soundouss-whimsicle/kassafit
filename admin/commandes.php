@@ -3,6 +3,14 @@
 require __DIR__ . '/../verif_admin.php';
 require_once __DIR__ . '/../db.php';
 
+$statutsAffiches = [
+    'en_attente' => 'En attente',
+    'validee' => 'Validée',
+    'expediee' => 'Expédiée',
+    'payee_demo' => 'Payée (démo)',
+];
+
+// Récupère les commandes et le nom du client associé.
 $commandes = getPDO()->query(
     'SELECT commande.id_commande, commande.date_commande,
             commande.montant_total, commande.statut,
@@ -45,6 +53,7 @@ $commandes = getPDO()->query(
                                 <th>Date</th>
                                 <th>Montant</th>
                                 <th>Statut</th>
+                                <th>Détails</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -57,7 +66,8 @@ $commandes = getPDO()->query(
                                     </td>
                                     <td><?= htmlspecialchars($commande['date_commande'], ENT_QUOTES, 'UTF-8') ?></td>
                                     <td><?= htmlspecialchars((string) $commande['montant_total'], ENT_QUOTES, 'UTF-8') ?> DH</td>
-                                    <td><?= htmlspecialchars($commande['statut'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
+                                    <td><?= htmlspecialchars($statutsAffiches[$commande['statut']] ?? $commande['statut'], ENT_QUOTES, 'UTF-8') ?></td>
+                                    <td><a class="lien-details" href="commande_details.php?id=<?= (int) $commande['id_commande'] ?>">Voir les détails</a></td>
                                 </tr>
                             <?php } ?>
                         </tbody>

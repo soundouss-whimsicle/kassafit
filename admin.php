@@ -17,6 +17,9 @@ $produits = $bdd->query(
 include __DIR__ . '/header_admin.php';
 ?>
 <p><a class="boutonAdmin" href="ajouter_produit.php">Ajouter un produit</a></p>
+<?php if (($_GET['modification'] ?? '') === 'ok') { ?>
+    <p>Le produit a été modifié avec succès.</p>
+<?php } ?>
 
 <table class="tableAdmin">
     <thead>
@@ -38,6 +41,7 @@ include __DIR__ . '/header_admin.php';
                 <td><?= htmlspecialchars((string) $produit['prix'], ENT_QUOTES, 'UTF-8') ?> DH</td>
                 <td><?= (int) $produit['stock_total'] ?></td>
                 <td>
+                    <a href="modifier_produit.php?id=<?= (int) $produit['id_produit'] ?>">Modifier</a>
                     <form method="post" action="supprimer_produit.php" onsubmit="return confirm('Supprimer ce produit ?')">
                         <input type="hidden" name="id" value="<?= (int) $produit['id_produit'] ?>">
                         <button type="submit">Supprimer</button>
