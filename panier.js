@@ -8,6 +8,9 @@
  * ============================================================
  */
 
+const REMISE_POURCENTAGE = 20;
+const SEUIL_REMISE_QUANTITE = 2;
+
 /* ============================================================
  * 1. ÉLÉMENTS DE LA PAGE
  * ============================================================ */
@@ -17,6 +20,7 @@ const tablePanier = document.querySelector("#tablePanier");
 const listeProduits = document.querySelector("#listeProduits");
 const prixTotal = document.querySelector("#prixTotal");
 const totalProduits = document.querySelector("#totalProduits");
+const montantRemise = document.querySelector("#montantRemise");
 const fraisLivraison = document.querySelector("#fraisLivraison");
 const compteurPanier = document.querySelector("#badgePanier");
 const panier = JSON.parse(localStorage.getItem("panier")) || [];
@@ -40,12 +44,58 @@ afficherCompteur();
  * 3. DONNÉES DU PANIER
  * ============================================================ */
 
-// Initialise les totaux.
-let total = 0;
+const lignesPanier = [];
 
+// Recalcule les remises par produit, en regroupant toutes ses variantes.
 function afficherTotaux() {
+    const quantitesParProduit = {};
+    for (let i = 0; i < panier.length; i++) {
+        const idProduit = String(panier[i].id);
+        quantitesParProduit[idProduit] = (quantitesParProduit[idProduit] || 0)
+            + Number(panier[i].quantite);
+    }
+
+    let total = 0;
+    let economie = 0;
+    for (let i = 0; i < lignesPanier.length; i++) {
+        const lignePanier = lignesPanier[i];
+        const quantite = Number(lignePanier.article.quantite);
+        const prixNormal = Number(lignePanier.article.prix);
+        const remiseActive = quantitesParProduit[String(lignePanier.article.id)] >= SEUIL_REMISE_QUANTITE;
+        const prixUnitaire = remiseActive
+            ? Math.round((prixNormal * (1 - REMISE_POURCENTAGE / 100) + Number.EPSILON) * 100) / 100
+            : prixNormal;
+        const sousTotal = Math.round((prixUnitaire * quantite + Number.EPSILON) * 100) / 100;
+
+        lignePanier.cellulePrix.replaceChildren();
+        if (remiseActive) {
+            const prixBarre = document.createElement("s");
+            prixBarre.textContent = prixNormal + " DH";
+            lignePanier.cellulePrix.appendChild(prixBarre);
+            lignePanier.cellulePrix.appendChild(document.createTextNode(" "));
+
+            const prixRemise = document.createElement("strong");
+            prixRemise.textContent = prixUnitaire + " DH";
+            lignePanier.cellulePrix.appendChild(prixRemise);
+            lignePanier.cellulePrix.appendChild(document.createTextNode(" "));
+
+            const etiquetteRemise = document.createElement("small");
+            etiquetteRemise.textContent = `-${REMISE_POURCENTAGE}%`;
+            lignePanier.cellulePrix.appendChild(etiquetteRemise);
+            economie += (prixNormal - prixUnitaire) * quantite;
+        } else {
+            lignePanier.cellulePrix.textContent = prixNormal + " DH";
+        }
+
+        lignePanier.celluleSousTotal.textContent = sousTotal + " DH";
+        total += sousTotal;
+    }
+
+    total = Math.round((total + Number.EPSILON) * 100) / 100;
+    economie = Math.round((economie + Number.EPSILON) * 100) / 100;
     const livraison = total >= 500 ? 0 : 35;
     totalProduits.textContent = total + " DH";
+    montantRemise.textContent = economie + " DH";
     fraisLivraison.textContent = livraison + " DH";
     prixTotal.textContent = (total + livraison) + " DH";
 }
@@ -109,26 +159,17 @@ for (let index = 0; index < panier.length; index++) {
     nomEtVariantes.appendChild(taille);
     celluleNom.appendChild(nomEtVariantes);
 
-    // --- Remplissage des autres cellules ---
-    cellulePrix.textContent = article.prix + " DH";
-
-    // --- Sous-total de la ligne ---
-    let sousTotalCourant = Number(article.prix) * Number(article.quantite);
-    celluleSousTotal.textContent = sousTotalCourant + " DH";
-
-    // Additionne les sous-totaux.
-    total += sousTotalCourant;
+    lignesPanier.push({
+        article: article,
+        cellulePrix: cellulePrix,
+        celluleSousTotal: celluleSousTotal
+    });
 
     // --- Changement de quantité : recalcule la ligne et les totaux ---
     selectQuantite.addEventListener('change', function () {
         article.quantite = Number(selectQuantite.value);
         localStorage.setItem("panier", JSON.stringify(panier));
         afficherCompteur();
-
-        const nouveauSousTotal = Number(article.prix) * article.quantite;
-        celluleSousTotal.textContent = nouveauSousTotal + " DH";
-        total += nouveauSousTotal - sousTotalCourant;
-        sousTotalCourant = nouveauSousTotal;
         afficherTotaux();
     });
 
@@ -137,9 +178,21 @@ for (let index = 0; index < panier.length; index++) {
     celluleAction.appendChild(boutonSupprimer);
 
     boutonSupprimer.addEventListener('click', function () {
-        panier.splice(index, 1);
+        const indexArticle = panier.indexOf(article);
+        const indexLigne = lignesPanier.findIndex(function (lignePanier) {
+            return lignePanier.article === article;
+        });
+        if (indexArticle === -1 || indexLigne === -1) return;
+
+        panier.splice(indexArticle, 1);
+        lignesPanier[indexLigne].element.remove();
+        lignesPanier.splice(indexLigne, 1);
         localStorage.setItem("panier", JSON.stringify(panier));
-        location.reload();
+        afficherCompteur();
+        tablePanier.hidden = panier.length === 0;
+        panierVide.hidden = panier.length !== 0;
+        boutonCheckout.hidden = panier.length === 0;
+        afficherTotaux();
     });
 
     // --- Assemblage de la ligne et ajout au tableau ---
@@ -148,6 +201,7 @@ for (let index = 0; index < panier.length; index++) {
     ligne.appendChild(celluleQuantite);
     ligne.appendChild(celluleSousTotal);
     ligne.appendChild(celluleAction);
+    lignesPanier[lignesPanier.length - 1].element = ligne;
 
     listeProduits.appendChild(ligne);
 }
@@ -156,7 +210,7 @@ for (let index = 0; index < panier.length; index++) {
  * 5. TOTAUX
  * ============================================================ */
 
-// Affiche le total initial et les frais de livraison.
+// Affiche les prix initiaux, les remises et les totaux.
 afficherTotaux();
 
 /* ============================================================

@@ -215,9 +215,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             document.querySelector('#nouveauxHauts'),
             document.querySelector('#nouveauxBas')
         ];
-        const formulaireRecherche = document.querySelector("#formRecherche");
         const champRecherche = document.querySelector("#rechercheProduits");
-        const boutonRecherche = document.querySelector("#boutonRecherche");
 
         try {
             const produits = await chargerProduits();
@@ -290,14 +288,6 @@ document.addEventListener('DOMContentLoaded', async function () {
 
             // Événements de recherche.
             champRecherche.addEventListener('input', afficherAccueil);
-            formulaireRecherche.addEventListener('submit', function (evenement) {
-                evenement.preventDefault();
-                afficherAccueil();
-            });
-            boutonRecherche.addEventListener('click', function (evenement) {
-                evenement.preventDefault();
-                afficherAccueil();
-            });
             afficherAccueil();
         } catch (erreur) {
             console.error("Impossible de charger les produits de l'accueil :", erreur);
@@ -323,9 +313,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     // Éléments de la page.
     const titre = section.querySelector("h2");
     const titreCategorie = titre.textContent;
-    const formulaireRecherche = document.querySelector("#formRecherche");
     const champRecherche = document.querySelector("#rechercheProduits");
-    const boutonRecherche = document.querySelector("#boutonRecherche");
     const filtreCategorie = document.querySelector("#filtreCategorie");
     const prixMinimum = document.querySelector("#prixMinimum");
     const prixMaximum = document.querySelector("#prixMaximum");
@@ -461,14 +449,6 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     // --- Événements : recherche ---
     champRecherche.addEventListener('input', function () {
-        appliquerFiltres();
-    });
-    formulaireRecherche.addEventListener('submit', function (evenement) {
-        evenement.preventDefault();
-        appliquerFiltres();
-    });
-    boutonRecherche.addEventListener('click', function (evenement) {
-        evenement.preventDefault();
         appliquerFiltres();
     });
 

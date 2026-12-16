@@ -16,6 +16,19 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 
 require_once __DIR__ . '/db.php';
 
+const REMISE_POURCENTAGE = 20;
+const SEUIL_REMISE_QUANTITE = 2;
+
+/** Calcule le prix unitaire remisé lorsque le produit atteint le seuil. */
+function calculer_remise_produit(float $prixUnitaire, int $quantiteProduit): float
+{
+    if ($quantiteProduit < SEUIL_REMISE_QUANTITE) {
+        return $prixUnitaire;
+    }
+
+    return round($prixUnitaire * (1 - REMISE_POURCENTAGE / 100), 2);
+}
+
 /* ============================================================
  * PANIER
  * ============================================================ */
@@ -79,7 +92,7 @@ function creerCommande(int $idUtilisateur, int $idPanier, string $adresse, strin
 {
     $pdo = getPDO();
 
-    // Lignes du panier avec le prix actuel de chaque produit.
+    // Récupère les prix actuels depuis MySQL, jamais depuis le navigateur.
     $stmt = $pdo->prepare(
         'SELECT lp.id_produit, lp.id_taille, lp.quantite, p.prix
          FROM ligne_panier lp
@@ -93,11 +106,26 @@ function creerCommande(int $idUtilisateur, int $idPanier, string $adresse, strin
         throw new RuntimeException('Le panier est vide.');
     }
 
-    // Recalcule le montant avec les prix MySQL, puis applique la livraison.
-    $sousTotal = 0;
-    foreach ($lignes as $l) {
-        $sousTotal += $l['prix'] * $l['quantite'];
+    // Cumule les quantités de toutes les tailles et couleurs de chaque produit.
+    $quantitesParProduit = [];
+    foreach ($lignes as $ligne) {
+        $idProduit = (int) $ligne['id_produit'];
+        $quantitesParProduit[$idProduit] = ($quantitesParProduit[$idProduit] ?? 0)
+            + (int) $ligne['quantite'];
     }
+
+    // Applique le même prix unitaire remisé à toutes les variantes du produit.
+    $sousTotal = 0;
+    foreach ($lignes as &$ligne) {
+        $idProduit = (int) $ligne['id_produit'];
+        $ligne['prix_remise'] = calculer_remise_produit(
+            (float) $ligne['prix'],
+            $quantitesParProduit[$idProduit]
+        );
+        $sousTotal += $ligne['prix_remise'] * (int) $ligne['quantite'];
+    }
+    unset($ligne);
+    $sousTotal = round($sousTotal, 2);
     $total = $sousTotal + ($sousTotal >= 500 ? 0 : 35);
 
     try {
@@ -116,7 +144,13 @@ function creerCommande(int $idUtilisateur, int $idPanier, string $adresse, strin
              VALUES (?, ?, ?, ?, ?)'
         );
         foreach ($lignes as $l) {
-            $ins->execute([$idCommande, $l['id_produit'], $l['id_taille'], $l['quantite'], $l['prix']]);
+            $ins->execute([
+                $idCommande,
+                $l['id_produit'],
+                $l['id_taille'],
+                $l['quantite'],
+                $l['prix_remise'],
+            ]);
         }
 
         // Le paiement est fictif : le statut indique clairement la simulation.

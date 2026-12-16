@@ -25,9 +25,9 @@ $utilisateurConnecte = isset($_SESSION['user_id']);
             <a class="logoAccueil" href="Acceuil.php"><img src="images/logoo.png" alt="logo KASSAH" width="100" height="auto"></a>
 
             <!-- La recherche reste au milieu du header pour catalogue.js. -->
-            <form id="formRecherche">
-                <input type="search" id="rechercheProduits" placeholder="Rechercher">
-                <a href="#" id="boutonRecherche"><img src="images/avatar-recherche.png" alt="" width="24" height="24"></a>
+            <form id="formRecherche" method="get" action="recherche.php">
+                <input type="search" id="rechercheProduits" name="mot" placeholder="Rechercher">
+                <button type="submit" id="boutonRecherche" aria-label="Rechercher"><img src="images/avatar-recherche.png" alt="" width="24" height="24"></button>
             </form>
 
             <!-- Les icônes sont regroupées tout à droite. -->
@@ -43,6 +43,7 @@ $utilisateurConnecte = isset($_SESSION['user_id']);
                             <?php if ($estAdministrateur) { ?>
                                 <a href="admin/index.php">Tableau de bord</a>
                             <?php } ?>
+                            <a href="profil.php">Mon profil</a>
                             <a href="se_deconnecter.php">Déconnexion</a>
                         </div>
                     <?php } ?>
@@ -66,11 +67,13 @@ $utilisateurConnecte = isset($_SESSION['user_id']);
         <!-- ===== Présentation ===== -->
         <section>
             <div class="banniereAccueil">
-                <img src="images/Nouvelle Collection Fitness Rose.png" alt="Nouvelle collection fitness rose">
-            <a class="lienBanniere" href="#nouveauxEnsembles"></a>
+                <a class="lienBanniere" href="#nouveauxEnsembles">
+                    <img src="images/offre-speciale.png" alt="Offre spéciale KASSAFIT : 2 articles identiques achetés = -20% de réduction">
+                </a>
             </div>
             <h1>Bienvenue sur notre site!</h1>
             <p>Découvrez nos produits et offres spéciales.</p>
+            <p><small>-20% dès 2 unités de ce produit</small></p>
             <button><a href="#nouveauxEnsembles" class="bouton">Voir les produits</a></button>
         </section>
 
@@ -91,14 +94,14 @@ $utilisateurConnecte = isset($_SESSION['user_id']);
         <footer>
             <a href="Acceuil.php">Aide</a>
             <p>Trouvez nous sur:</p>
-            <a href="#"><img src="images/instagram.png" alt="avatar d'Instagram" width="24" height="24"></a>
-            <a href="#"><img src="images/facebook.png" alt="avatar de Facebook" width="24" height="24"></a>
-            <a href="#"><img src="images/tiktok.png" alt="avatar de TikTok" width="24" height="24"></a>
+            <img src="images/instagram.png" alt="avatar d'Instagram" width="24" height="24">
+            <img src="images/facebook.png" alt="avatar de Facebook" width="24" height="24">
+            <img src="images/tiktok.png" alt="avatar de TikTok" width="24" height="24">
             <p>&copy; 2024 KASSAFIT. Tous droits réservés.</p>
         </footer>
 
         <!-- ===== Scripts ===== -->
-        <script src="catalogue.js" defer></script>
+        <script src="catalogue.js?v=search-get" defer></script>
         <script>
             const boutonCompte = document.getElementById('boutonCompte');
             const menuCompte = document.getElementById('menuCompte');
